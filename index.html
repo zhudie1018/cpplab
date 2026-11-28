@@ -255,6 +255,26 @@
   .duo-b{width:88px;height:88px;border-radius:50%;object-fit:cover;
     border:3px solid #fff;box-shadow:0 8px 24px rgba(200,150,165,.30);
     animation:floaty 3.2s ease-in-out infinite;animation-delay:-1.2s}
+
+  /* ===== 胡桃元素（梅花 / 往生蝶 / 小幽灵），纯 CSS+SVG 原创图形 ===== */
+  .hu-deco{position:absolute;pointer-events:none;opacity:.85}
+  .plum{width:18px;height:18px;position:relative;animation:spin 14s linear infinite}
+  .plum i{position:absolute;width:8px;height:8px;border-radius:50%;background:#c0504d;
+    left:5px;top:0;transform-origin:4px 9px}
+  .plum i:nth-child(2){transform:rotate(72deg)}
+  .plum i:nth-child(3){transform:rotate(144deg)}
+  .plum i:nth-child(4){transform:rotate(216deg)}
+  .plum i:nth-child(5){transform:rotate(288deg)}
+  .plum b{position:absolute;left:7px;top:7px;width:4px;height:4px;border-radius:50%;
+    background:#f6dfae;z-index:2}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .butterfly{width:34px;height:26px;animation:fly 12s ease-in-out infinite}
+  .butterfly svg{width:100%;height:100%;display:block}
+  @keyframes fly{0%,100%{transform:translate(0,0) rotate(-6deg)}25%{transform:translate(26px,-18px) rotate(8deg)}
+    50%{transform:translate(46px,6px) rotate(-4deg)}75%{transform:translate(18px,-10px) rotate(6deg)}}
+  .ghosty{width:26px;height:32px;animation:bob 6s ease-in-out infinite}
+  .ghosty svg{width:100%;height:100%;display:block}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 </style>
 </head>
 <body>
