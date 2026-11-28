@@ -289,6 +289,19 @@
   body.app-enter footer{animation:uiUp .6s ease both;animation-delay:.12s}
   @keyframes uiDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
   @keyframes uiUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* ===== 卡片炸成花瓣 ===== */
+  .burst{position:fixed;inset:0;z-index:215;pointer-events:none;overflow:hidden}
+  .burst .p{position:absolute;width:13px;height:13px;border-radius:60% 40% 55% 45%;
+    background:linear-gradient(135deg,#fbd0d9,#f0a3b7);opacity:.95;
+    animation:burstFly .95s cubic-bezier(.18,.7,.3,1) forwards}
+  @keyframes burstFly{
+    0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}
+    70%{opacity:.9}
+    100%{transform:translate(var(--tx),var(--ty)) rotate(var(--rot)) scale(.35);opacity:0}
+  }
+  .welcome-card.shatter{transition:transform .34s cubic-bezier(.4,0,.2,1),opacity .34s ease,filter .34s ease;
+    transform:scale(.88);opacity:0;filter:blur(3px)}
 </style>
 </head>
 <body>
@@ -13037,15 +13050,47 @@
     function close() {
       if (closing) return;
       closing = true;
-      box.classList.add('closing');
       document.body.classList.add('app-enter');
       try { sessionStorage.setItem('welcomed_v3', '1'); } catch (e) {}
-      setTimeout(function () {
+
+      var card = box.querySelector('.welcome-card');
+      if (card) {
+        var r = card.getBoundingClientRect();
+        card.classList.add('shatter');
+
+        var layer = document.createElement('div');
+        layer.className = 'burst';
+        document.body.appendChild(layer);
+
+        var COLORS = ['#fbd0d9', '#f0a3b7', '#e7b7c4', '#f7c6d1', '#d98a9c'];
+        var N = 34;
+        for (var i = 0; i < N; i++) {
+          var p = document.createElement('span');
+          p.className = 'p';
+          p.style.left = (r.left + Math.random() * r.width) + 'px';
+          p.style.top = (r.top + Math.random() * r.height) + 'px';
+          var ang = Math.random() * Math.PI * 2;
+          var dist = 140 + Math.random() * 260;
+          p.style.setProperty('--tx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+          p.style.setProperty('--ty', (Math.sin(ang) * dist - 80).toFixed(1) + 'px');
+          p.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
+          p.style.background = 'linear-gradient(135deg,' + COLORS[i % COLORS.length] + ',#f3b9c8)';
+          p.style.width = (9 + Math.random() * 8).toFixed(0) + 'px';
+          p.style.height = p.style.width;
+          p.style.animationDelay = (Math.random() * 110).toFixed(0) + 'ms';
+          layer.appendChild(p);
+        }
+
+        setTimeout(function () {
+          box.classList.add('hide');
+          layer.remove();
+          closing = false;
+          setTimeout(function () { document.body.classList.remove('app-enter'); }, 700);
+        }, 680);
+      } else {
         box.classList.add('hide');
-        box.classList.remove('closing');
         closing = false;
-        setTimeout(function () { document.body.classList.remove('app-enter'); }, 700);
-      }, 500);
+      }
     }
     // 花瓣
     for (var i = 0; i < 14; i++) {
