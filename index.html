@@ -320,6 +320,17 @@
     60%{opacity:1;filter:blur(1px)}
     100%{opacity:1;transform:scale(1);filter:blur(0)}
   }
+
+  /* ===== 平滑转场（无爆散）===== */
+  .welcome.soft-out{transition:opacity .72s cubic-bezier(.4,0,.2,1),
+    transform .72s cubic-bezier(.4,0,.2,1), filter .72s ease;
+    opacity:0;transform:translateY(-28px) scale(.985);filter:blur(2px);pointer-events:none}
+  body.app-enter header{animation:softDown .75s cubic-bezier(.22,1,.36,1) both}
+  body.app-enter main{animation:softIn .8s cubic-bezier(.22,1,.36,1) both;animation-delay:.08s}
+  body.app-enter footer{animation:softIn .8s cubic-bezier(.22,1,.36,1) both;animation-delay:.16s}
+  @keyframes softDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+  @keyframes softIn{from{opacity:0;transform:translateY(18px);filter:blur(3px)}
+    to{opacity:1;transform:none;filter:blur(0)}}
 </style>
 </head>
 <body>
@@ -13068,135 +13079,15 @@
     function close() {
       if (closing) return;
       closing = true;
-      document.body.classList.add('app-enter');
       try { sessionStorage.setItem('welcomed_v3', '1'); } catch (e) {}
-
-      var card = box.querySelector('.welcome-card');
-      if (card) {
-        var r = card.getBoundingClientRect();
-        card.classList.add('shatter');
-        box.classList.add('iris');
-
-        var flash = document.createElement('div');
-        flash.className = 'flash';
-        document.body.appendChild(flash);
-        setTimeout(function () { flash.remove(); }, 600);
-
-        var layer = document.createElement('div');
-        layer.className = 'burst';
-        document.body.appendChild(layer);
-
-        var COLORS = ['#fbd0d9', '#f0a3b7', '#e7b7c4', '#f7c6d1', '#d98a9c'];
-        var N = 64;
-        for (var i = 0; i < N; i++) {
-          var p = document.createElement('span');
-          p.className = 'p';
-          p.style.left = (r.left + Math.random() * r.width) + 'px';
-          p.style.top = (r.top + Math.random() * r.height) + 'px';
-          var ang = Math.random() * Math.PI * 2;
-          var dist = 220 + Math.random() * 420;
-          p.style.setProperty('--tx', (Math.cos(ang) * dist).toFixed(1) + 'px');
-          p.style.setProperty('--ty', (Math.sin(ang) * dist - 80).toFixed(1) + 'px');
-          p.style.setProperty('--rot', (Math.random() * 720 - 360).toFixed(0) + 'deg');
-          p.style.background = 'linear-gradient(135deg,' + COLORS[i % COLORS.length] + ',#f3b9c8)';
-          p.style.width = (10 + Math.random() * 14).toFixed(0) + 'px';
-          p.style.height = p.style.width;
-          p.style.animationDelay = (Math.random() * 110).toFixed(0) + 'ms';
-          layer.appendChild(p);
-        }
-
-        setTimeout(function () {
-          box.classList.add('hide');
-          box.classList.remove('iris');
-          layer.remove();
-          closing = false;
-          setTimeout(function () { document.body.classList.remove('app-enter'); }, 700);
-        }, 680);
-      } else {
+      document.body.classList.add('app-enter');
+      box.classList.add('soft-out');
+      setTimeout(function () {
         box.classList.add('hide');
+        box.classList.remove('soft-out');
         closing = false;
-      }
-    }
-    // 花瓣
-    for (var i = 0; i < 14; i++) {
-      var petal = document.createElement('span');
-      petal.className = 'petal';
-      petal.style.left = (Math.random() * 100) + '%';
-      petal.style.animationDuration = (7 + Math.random() * 8) + 's';
-      petal.style.animationDelay = (-Math.random() * 10) + 's';
-      petal.style.transform = 'scale(' + (0.6 + Math.random() * 0.8) + ')';
-      box.appendChild(petal);
-    }
-
-    // 鼠标视差
-    box.addEventListener('mousemove', function (e) {
-      var card = box.querySelector('.welcome-card');
-      if (!card) return;
-      var dx = (e.clientX / window.innerWidth - 0.5) * 10;
-      var dy = (e.clientY / window.innerHeight - 0.5) * 10;
-      card.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-    });
-
-    try {
-      var total = 0;
-      var lvCount = { '入门': 0, '普通': 0, '困难': 0 };
-      ['cpp', 'c'].forEach(function (L) {
-        ['basic', 'advanced'].forEach(function (lv) {
-          (LANGS[L][lv] || []).forEach(function (ch) {
-            (ch.sections || []).forEach(function (s) {
-              (s.ex || []).forEach(function (ex) {
-                total++;
-                var lv2 = ex.level === '简单' ? '普通' : (ex.level === '进阶' ? '困难' : ex.level);
-                if (lvCount[lv2] !== undefined) lvCount[lv2]++;
-              });
-            });
-          });
-        });
-      });
-      var el = document.getElementById('wlTotal');
-      if (el) el.textContent = total;
-      if (document.getElementById('wlE')) document.getElementById('wlE').textContent = lvCount['入门'];
-      if (document.getElementById('wlM')) document.getElementById('wlM').textContent = lvCount['普通'];
-      if (document.getElementById('wlH')) document.getElementById('wlH').textContent = lvCount['困难'];
-      if (typeof HELLO !== 'undefined') {
-        var h = new Date().getHours();
-        var list = h < 6 ? HELLO.night : (h < 12 ? HELLO.morning : (h < 18 ? HELLO.noon : (h < 23 ? HELLO.evening : HELLO.night)));
-        var line = document.getElementById('welcomeLine');
-        if (line && list && list.length) {
-          var who = Math.random() < 0.5 ? '梦桃阡：' : '朱蝶：';
-          var txt = list[Math.floor(Math.random() * list.length)];
-          line.textContent = '';
-          var k = 0;
-          var timer = setInterval(function () {
-            line.textContent = who + txt.slice(0, ++k);
-            if (k >= txt.length) clearInterval(timer);
-          }, 55);
-        }
-      }
-    } catch (e) {}
-
-    function randomExercise() {
-      try {
-        var langs = ['cpp', 'c'];
-        var lang = langs[Math.floor(Math.random() * langs.length)];
-        state.lang = lang;
-        state.level = 'basic';
-        state.mode = 'ex';
-        state.exLevel = '全部';
-        state.exerciseIndex = 0;
-        var chs = LANGS[lang].basic;
-        var ci = Math.floor(Math.random() * chs.length);
-        state.chapter = chs[ci].id;
-        state.sectionIndex = Math.floor(Math.random() * chs[ci].sections.length);
-        document.getElementById('brand').textContent = '梦桃阡练习台 · ' + (lang === 'cpp' ? 'C++' : 'C');
-        el.lang.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
-        el.level.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.level === 'basic'); });
-        el.mode.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === 'ex'); });
-        fillChapters();
-        fillSections();
-        loadCurrent();
-        initSegSliders();
-      } catch (e) {}
+        setTimeout(function () { document.body.classList.remove('app-enter'); }, 820);
+      }, 720);
     }
 
     document.getElementById('welcomeStart').addEventListener('click', close);
