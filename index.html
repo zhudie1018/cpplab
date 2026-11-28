@@ -235,6 +235,20 @@
   .float-k.k3{left:18%;bottom:18%;animation-delay:-4s}
   .float-k.k4{right:16%;bottom:22%;animation-delay:-6s}
   @keyframes drift{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(10px,-14px) rotate(6deg)}}
+
+  .petal{position:absolute;top:-20px;width:10px;height:10px;border-radius:60% 40% 55% 45%;
+    background:linear-gradient(135deg,#fac9d4,#f3a8bb);opacity:.55;pointer-events:none;
+    animation:fall linear infinite}
+  @keyframes fall{0%{transform:translateY(-40px) rotate(0deg)}100%{transform:translateY(110vh) rotate(360deg)}}
+  .welcome-stats{flex-wrap:wrap}
+  .lvl-row{display:flex;gap:8px;justify-content:center;margin:-8px 0 16px}
+  .lvl-chip{font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid #f8e3e7;background:#fff}
+  .lvl-chip.e{color:#5aa87d;border-color:#d9ecdf}
+  .lvl-chip.m{color:#c9922e;border-color:#f2e4c8}
+  .lvl-chip.h{color:#cf6b6b;border-color:#f3d6d6}
+  .quick{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  .quick .btn{border-radius:999px;font-size:12.5px;padding:8px 16px}
+  .welcome-hint{margin-top:10px;font-size:11px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -253,7 +267,17 @@
       <div><b>C / C++</b><span>双语言</span></div>
       <div><b>AI</b><span>出题 · 判题</span></div>
     </div>
+    <div class="lvl-row">
+      <span class="lvl-chip e">入门 <b id="wlE">—</b></span>
+      <span class="lvl-chip m">普通 <b id="wlM">—</b></span>
+      <span class="lvl-chip h">困难 <b id="wlH">—</b></span>
+    </div>
     <button class="btn primary big" id="welcomeStart">开始写代码 →</button>
+    <div class="quick">
+      <button class="btn" id="welcomeRandom">🎲 随机来一题</button>
+      <button class="btn" id="welcomeKB">📚 翻翻知识库</button>
+    </div>
+    <div class="welcome-hint">按 Enter 或点任意处也能开始</div>
     <div class="welcome-skip" id="welcomeSkip">先随便看看</div>
   </div>
 </div>
@@ -12935,26 +12959,101 @@
       box.classList.add('hide');
       try { sessionStorage.setItem('welcomed', '1'); } catch (e) {}
     }
+    // 花瓣
+    for (var i = 0; i < 14; i++) {
+      var petal = document.createElement('span');
+      petal.className = 'petal';
+      petal.style.left = (Math.random() * 100) + '%';
+      petal.style.animationDuration = (7 + Math.random() * 8) + 's';
+      petal.style.animationDelay = (-Math.random() * 10) + 's';
+      petal.style.transform = 'scale(' + (0.6 + Math.random() * 0.8) + ')';
+      box.appendChild(petal);
+    }
+
+    // 鼠标视差
+    box.addEventListener('mousemove', function (e) {
+      var card = box.querySelector('.welcome-card');
+      if (!card) return;
+      var dx = (e.clientX / window.innerWidth - 0.5) * 10;
+      var dy = (e.clientY / window.innerHeight - 0.5) * 10;
+      card.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    });
+
     try {
       var total = 0;
+      var lvCount = { '入门': 0, '普通': 0, '困难': 0 };
       ['cpp', 'c'].forEach(function (L) {
         ['basic', 'advanced'].forEach(function (lv) {
           (LANGS[L][lv] || []).forEach(function (ch) {
-            (ch.sections || []).forEach(function (s) { total += (s.ex || []).length; });
+            (ch.sections || []).forEach(function (s) {
+              (s.ex || []).forEach(function (ex) {
+                total++;
+                var lv2 = ex.level === '简单' ? '普通' : (ex.level === '进阶' ? '困难' : ex.level);
+                if (lvCount[lv2] !== undefined) lvCount[lv2]++;
+              });
+            });
           });
         });
       });
       var el = document.getElementById('wlTotal');
       if (el) el.textContent = total;
+      if (document.getElementById('wlE')) document.getElementById('wlE').textContent = lvCount['入门'];
+      if (document.getElementById('wlM')) document.getElementById('wlM').textContent = lvCount['普通'];
+      if (document.getElementById('wlH')) document.getElementById('wlH').textContent = lvCount['困难'];
       if (typeof HELLO !== 'undefined') {
         var h = new Date().getHours();
         var list = h < 6 ? HELLO.night : (h < 12 ? HELLO.morning : (h < 18 ? HELLO.noon : (h < 23 ? HELLO.evening : HELLO.night)));
         var line = document.getElementById('welcomeLine');
-        if (line && list && list.length) line.textContent = list[Math.floor(Math.random() * list.length)];
+        if (line && list && list.length) {
+          var txt = list[Math.floor(Math.random() * list.length)];
+          line.textContent = '';
+          var k = 0;
+          var timer = setInterval(function () {
+            line.textContent = txt.slice(0, ++k);
+            if (k >= txt.length) clearInterval(timer);
+          }, 55);
+        }
       }
     } catch (e) {}
 
+    function randomExercise() {
+      try {
+        var langs = ['cpp', 'c'];
+        var lang = langs[Math.floor(Math.random() * langs.length)];
+        state.lang = lang;
+        state.level = 'basic';
+        state.mode = 'ex';
+        state.exLevel = '全部';
+        state.exerciseIndex = 0;
+        var chs = LANGS[lang].basic;
+        var ci = Math.floor(Math.random() * chs.length);
+        state.chapter = chs[ci].id;
+        state.sectionIndex = Math.floor(Math.random() * chs[ci].sections.length);
+        document.getElementById('brand').textContent = '梦桃阡练习台 · ' + (lang === 'cpp' ? 'C++' : 'C');
+        el.lang.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.lang === lang); });
+        el.level.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.level === 'basic'); });
+        el.mode.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.mode === 'ex'); });
+        fillChapters();
+        fillSections();
+        loadCurrent();
+        initSegSliders();
+      } catch (e) {}
+    }
+
     document.getElementById('welcomeStart').addEventListener('click', close);
+    document.getElementById('welcomeRandom').addEventListener('click', function (e) {
+      e.stopPropagation();
+      randomExercise();
+      close();
+    });
+    document.getElementById('welcomeKB').addEventListener('click', function (e) {
+      e.stopPropagation();
+      close();
+      setTimeout(function () { openKB(''); }, 300);
+    });
+    box.addEventListener('click', function (e) {
+      if (e.target === box) close();
+    });
     document.getElementById('welcomeSkip').addEventListener('click', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Enter') close(); });
     try {
