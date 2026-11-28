@@ -422,6 +422,24 @@
       <label>模型</label>
       <input id="setModel" placeholder="deepseek-chat" autocomplete="off">
     </div>
+    <div class="field">
+      <label>自定义头像 / 背景（只存在你的浏览器里）</label>
+      <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">
+        <label class="btn" style="text-align:center;cursor:pointer">
+          换梦桃阡头像 <input type="file" id="avaM" accept="image/*" style="display:none">
+        </label>
+        <label class="btn" style="text-align:center;cursor:pointer">
+          换朱蝶头像 <input type="file" id="avaZ" accept="image/*" style="display:none">
+        </label>
+        <label class="btn" style="text-align:center;cursor:pointer">
+          换首页背景 <input type="file" id="bgImg" accept="image/*" style="display:none">
+        </label>
+        <button class="btn" id="avaReset">恢复默认</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--dim);margin-top:6px">
+        图片不会上传，只保存在本机浏览器；清缓存会丢。
+      </div>
+    </div>
     <div class="modal-actions">
       <button class="btn" id="setClear">清除 Key</button>
       <button class="btn" id="setCancel">取消</button>
@@ -13123,6 +13141,67 @@
     if (start) start.addEventListener('click', function () { box.classList.add('hide'); });
     var skip = document.getElementById('welcomeSkip');
     if (skip) skip.addEventListener('click', function () { box.classList.add('hide'); });
+  })();
+
+
+  // ===== 本地自定义头像/背景（localStorage，不上传）=====
+  (function () {
+    var K_M = 'custom_ava_m', K_Z = 'custom_ava_z', K_BG = 'custom_bg';
+
+    function applyCustom() {
+      try {
+        var m = localStorage.getItem(K_M);
+        var z = localStorage.getItem(K_Z);
+        var bg = localStorage.getItem(K_BG);
+        if (m) {
+          document.querySelectorAll('.welcome-ava, .brand-ava').forEach(function (img) { img.src = m; });
+        }
+        if (z) {
+          var zb = document.querySelector('.duo-b');
+          if (zb) zb.src = z;
+        }
+        if (bg) {
+          var w = document.getElementById('welcome');
+          if (w) {
+            w.style.backgroundImage = 'linear-gradient(rgba(255,250,250,.55),rgba(255,250,250,.72)), url(' + bg + ')';
+            w.style.backgroundSize = 'cover';
+            w.style.backgroundPosition = 'center';
+          }
+        }
+      } catch (e) {}
+    }
+
+    function bind(id, key) {
+      var input = document.getElementById(id);
+      if (!input) return;
+      input.addEventListener('change', function () {
+        var f = input.files && input.files[0];
+        if (!f) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try { localStorage.setItem(key, reader.result); } catch (e) { alert('图片太大，换张小一点的'); }
+          applyCustom();
+        };
+        reader.readAsDataURL(f);
+      });
+    }
+
+    bind('avaM', K_M);
+    bind('avaZ', K_Z);
+    bind('bgImg', K_BG);
+
+    var reset = document.getElementById('avaReset');
+    if (reset) reset.addEventListener('click', function () {
+      try {
+        localStorage.removeItem(K_M);
+        localStorage.removeItem(K_Z);
+        localStorage.removeItem(K_BG);
+      } catch (e) {}
+      location.reload();
+    });
+
+    document.addEventListener('DOMContentLoaded', applyCustom);
+    applyCustom();
   })();
 
   function moveSegSlider(seg) {
