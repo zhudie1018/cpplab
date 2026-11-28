@@ -12967,7 +12967,7 @@
     if (!box) return;
     function close() {
       box.classList.add('hide');
-      try { sessionStorage.setItem('welcomed_v2', '1'); } catch (e) {}
+      try { sessionStorage.setItem('welcomed_v3', '1'); } catch (e) {}
     }
     // 花瓣
     for (var i = 0; i < 14; i++) {
@@ -13068,8 +13068,25 @@
     document.getElementById('welcomeSkip').addEventListener('click', close);
     document.addEventListener('keydown', function (e) { if (e.key === 'Enter') close(); });
     try {
-      if (sessionStorage.getItem('welcomed_v2') === '1') box.classList.add('hide');
+      if (sessionStorage.getItem('welcomed_v3') === '1') box.classList.add('hide');
     } catch (e) {}
+  })();
+
+
+  // 点标题或头像重新打开欢迎页
+  (function () {
+    var box = document.getElementById('welcome');
+    if (!box) return;
+    var trigger = document.querySelector('.brand-ava') || document.getElementById('brand');
+    if (trigger) {
+      trigger.style.cursor = 'pointer';
+      trigger.title = '点我看欢迎页';
+      trigger.addEventListener('click', function () { box.classList.remove('hide'); });
+    }
+    var start = document.getElementById('welcomeStart');
+    if (start) start.addEventListener('click', function () { box.classList.add('hide'); });
+    var skip = document.getElementById('welcomeSkip');
+    if (skip) skip.addEventListener('click', function () { box.classList.add('hide'); });
   })();
 
   function moveSegSlider(seg) {
