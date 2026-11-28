@@ -276,6 +276,19 @@
   .ghosty{width:26px;height:32px;animation:bob 6s ease-in-out infinite}
   .ghosty svg{width:100%;height:100%;display:block}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+  /* ===== 欢迎页 → 编辑器 过渡 ===== */
+  .welcome.closing{animation:wZoom .52s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
+  @keyframes wZoom{
+    0%{opacity:1;transform:scale(1);filter:blur(0)}
+    70%{opacity:.35;transform:scale(1.035);filter:blur(2px)}
+    100%{opacity:0;transform:scale(1.06);filter:blur(4px)}
+  }
+  body.app-enter header{animation:uiDown .55s cubic-bezier(.22,1,.36,1) both}
+  body.app-enter main{animation:uiUp .6s cubic-bezier(.22,1,.36,1) both;animation-delay:.06s}
+  body.app-enter footer{animation:uiUp .6s ease both;animation-delay:.12s}
+  @keyframes uiDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+  @keyframes uiUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -13020,9 +13033,19 @@
   (function () {
     var box = document.getElementById('welcome');
     if (!box) return;
+    var closing = false;
     function close() {
-      box.classList.add('hide');
+      if (closing) return;
+      closing = true;
+      box.classList.add('closing');
+      document.body.classList.add('app-enter');
       try { sessionStorage.setItem('welcomed_v3', '1'); } catch (e) {}
+      setTimeout(function () {
+        box.classList.add('hide');
+        box.classList.remove('closing');
+        closing = false;
+        setTimeout(function () { document.body.classList.remove('app-enter'); }, 700);
+      }, 500);
     }
     // 花瓣
     for (var i = 0; i < 14; i++) {
