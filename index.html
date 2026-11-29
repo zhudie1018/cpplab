@@ -331,6 +331,20 @@
   @keyframes softDown{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
   @keyframes softIn{from{opacity:0;transform:translateY(18px);filter:blur(3px)}
     to{opacity:1;transform:none;filter:blur(0)}}
+
+  /* ===== 方案一：卡片上飞 ===== */
+  .welcome-card.fly-up{animation:flyUp .66s cubic-bezier(.5,.02,.3,1) forwards;will-change:transform,opacity}
+  @keyframes flyUp{
+    0%{transform:translateY(0) scale(1);opacity:1}
+    12%{transform:translateY(-14px) scale(1.015);opacity:1}
+    100%{transform:translateY(-125vh) scale(1.06);opacity:0}
+  }
+  .welcome.veil-out{animation:veilOut .8s ease forwards;pointer-events:none}
+  @keyframes veilOut{0%{opacity:1}45%{opacity:1}100%{opacity:0}}
+  body.app-enter header{animation:riseIn .7s cubic-bezier(.22,1,.36,1) both}
+  body.app-enter main{animation:riseIn .8s cubic-bezier(.22,1,.36,1) both;animation-delay:.12s}
+  body.app-enter footer{animation:riseIn .8s cubic-bezier(.22,1,.36,1) both;animation-delay:.2s}
+  @keyframes riseIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -13080,17 +13094,23 @@
       if (closing) return;
       closing = true;
       try { sessionStorage.setItem('welcomed_v3', '1'); } catch (e) {}
+
+      var card = box.querySelector('.welcome-card');
+      if (card) card.classList.add('fly-up');
+      box.classList.add('veil-out');
       document.body.classList.add('app-enter');
-      box.classList.add('soft-out');
+
       setTimeout(function () {
         box.classList.add('hide');
-        box.classList.remove('soft-out');
+        if (card) card.classList.remove('fly-up');
+        box.classList.remove('veil-out');
         closing = false;
         setTimeout(function () { document.body.classList.remove('app-enter'); }, 820);
-      }, 720);
+      }, 760);
     }
 
     document.getElementById('welcomeStart').addEventListener('click', close);
+    if (location.search.indexOf('flytest=1') >= 0) setTimeout(close, 900);
     document.getElementById('welcomeRandom').addEventListener('click', function (e) {
       e.stopPropagation();
       randomExercise();
