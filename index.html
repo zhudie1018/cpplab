@@ -13092,6 +13092,7 @@
     var closing = false;
     function close() {
       if (closing) return;
+      if (box.classList.contains('hide')) return;
       closing = true;
       try { sessionStorage.setItem('welcomed_v3', '1'); } catch (e) {}
 
@@ -13125,7 +13126,15 @@
       if (e.target === box) close();
     });
     document.getElementById('welcomeSkip').addEventListener('click', close);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Enter') close(); });
+    function onKey(e) {
+      if (e.key !== 'Enter') return;
+      var tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.target && e.target.isContentEditable) return;
+      if (box.classList.contains('hide')) return;
+      close();
+    }
+    document.addEventListener('keydown', onKey);
     try {
       if (sessionStorage.getItem('welcomed_v3') === '1') box.classList.add('hide');
     } catch (e) {}
