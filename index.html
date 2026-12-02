@@ -52,15 +52,11 @@
   main{flex:1;display:grid;grid-template-columns:auto 370px 1fr;min-height:0}
   .sidenav{width:216px;transition:width .24s cubic-bezier(.4,0,.2,1),opacity .2s ease}
   body.nav-hidden .sidenav{width:0;padding:0;border:0;overflow:hidden;opacity:0}
-  body.nav-hidden .nav-expand{display:flex}
+
   .sidenav{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding:8px 0}
   .nav-head{display:flex;align-items:center;justify-content:space-between;padding:4px 8px 4px 14px}
   .nav-collapse{border:0;background:transparent;color:var(--dim);font-size:16px;cursor:pointer;padding:0 6px}
   .nav-collapse:hover{color:var(--blue-deep)}
-  .nav-expand{display:none;position:fixed;left:0;top:96px;z-index:60;align-items:center;
-    border:1px solid var(--line);border-left:0;background:#fff;color:var(--muted);
-    border-radius:0 10px 10px 0;padding:10px 6px;font-size:12px;cursor:pointer;box-shadow:2px 2px 10px rgba(200,160,170,.18)}
-  .nav-expand:hover{color:var(--blue-deep)}
   .sidenav .nav-title{font-size:11.5px;color:var(--dim);padding:6px 14px 8px;letter-spacing:.5px}
   .nav-ch{font-size:12.5px;font-weight:600;color:var(--text);padding:7px 12px;cursor:pointer;line-height:1.5;border-left:2px solid transparent}
   .nav-ch:hover{background:#fdf1f3}
@@ -68,7 +64,7 @@
   .nav-sec{font-size:12px;color:var(--muted);padding:5px 12px 5px 22px;cursor:pointer;line-height:1.5;border-left:2px solid transparent}
   .nav-sec:hover{background:#fdf5f6;color:var(--text)}
   .nav-sec.on{color:var(--blue-deep);background:#fbe9ee;font-weight:600;border-left-color:var(--blue)}
-  @media (max-width:1100px){main{grid-template-columns:0 340px 1fr} .sidenav{display:none}}
+  @media (max-width:820px){.sidenav{display:none} main{grid-template-columns:auto 1fr}}
   .doc{overflow:auto;padding:16px;border-right:1px solid var(--line);background:var(--panel)}
   .work{display:grid;grid-template-rows:1fr 250px;min-height:0}
   .pane{min-height:0;display:flex;flex-direction:column}
@@ -508,7 +504,6 @@
 
 
 <main>
-  <button class="nav-expand" id="navExpand" title="展开目录">›</button>
   <aside class="sidenav" id="sidenav">
     <div class="nav-head"><span class="nav-title">章节目录</span><button class="nav-collapse" id="navCollapse" title="收起目录">‹</button></div>
     <div id="navTree"></div>
@@ -14240,8 +14235,11 @@
   el.set.addEventListener('click', openSettings);
   function setNav(open) {
     document.body.classList.toggle('nav-hidden', !open);
-    var ex = document.getElementById('navExpand');
-    if (ex) ex.style.display = open ? 'none' : 'flex';
+    var b = document.getElementById('btnNav');
+    if (b) {
+      b.textContent = open ? '☰ 目录' : '☰ 展开目录';
+      b.classList.toggle('primary', !open);
+    }
   }
   var navBtn = document.getElementById('btnNav');
   if (navBtn) navBtn.addEventListener('click', function () {
