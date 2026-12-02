@@ -541,6 +541,10 @@
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/clike/clike.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/selection/active-line.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/hint/show-hint.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/hint/anyword-hint.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/hint/show-hint.css">
 
 <script>
 (function () {
@@ -12674,11 +12678,14 @@
       lineNumbers: true,
       autoCloseBrackets: true,
       matchBrackets: true,
+      styleActiveLine: true,
+      hintOptions: { hint: CodeMirror.hint.anyword, completeSingle: false },
       indentUnit: 4,
       tabSize: 4,
       extraKeys: {
         'Ctrl-Enter': run,
         'Cmd-Enter': run,
+        'Ctrl-Space': 'autocomplete',
         Tab: function (cm) { cm.replaceSelection('    ', 'end'); }
       }
     });
