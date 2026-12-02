@@ -291,8 +291,10 @@
   .drawer-x{border:0;background:transparent;font-size:20px;color:var(--dim);cursor:pointer;line-height:1}
   .drawer-x:hover{color:var(--blue-deep)}
   .chat-body{flex:1;overflow:auto;padding:14px 12px;background:#fffdfd}
-  .msg{display:flex;margin-bottom:10px}
-  .msg.user{justify-content:flex-end}
+  .msg{display:flex;gap:7px;margin-bottom:10px;align-items:flex-start}
+  .msg.user{flex-direction:row-reverse}
+  .msg .av{width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 auto;
+    border:1.5px solid #fff;box-shadow:0 2px 6px rgba(190,150,165,.25)}
   .bubble{max-width:88%;font-size:13px;line-height:1.65;padding:9px 12px;border-radius:14px;
     white-space:pre-wrap;word-break:break-word}
   .msg.bot .bubble{background:#fdf0f3;color:var(--text);border:1px solid #f8e0e6}
@@ -570,7 +572,7 @@
     <button class="drawer-x" id="chatClose" title="收起">×</button>
   </div>
   <div class="chat-body" id="chatBody">
-    <div class="msg bot">
+    <div class="msg bot" id="chatHello">
       <div class="bubble">有问题随时问我～知识点、报错、思路都可以。也可以点下面的快捷问题。</div>
     </div>
   </div>
@@ -13461,14 +13463,38 @@
       return out;
     }
 
+    function botAva() {
+      var el1 = document.querySelector('.welcome-ava') || document.querySelector('.brand-ava');
+      return el1 ? el1.src : '';
+    }
+
+    function userAva() {
+      var el2 = document.querySelector('.duo-b');
+      return el2 ? el2.src : botAva();
+    }
+
     function addMsg(role, text) {
       var d = document.createElement('div');
       d.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
-      d.innerHTML = '<div class="bubble">' + md(text) + '</div>';
+      var src = role === 'user' ? userAva() : botAva();
+      d.innerHTML = (src ? '<img class="av" alt="" src="' + src + '">' : '') +
+        '<div class="bubble">' + md(text) + '</div>';
       body.appendChild(d);
       body.scrollTop = body.scrollHeight;
       return d;
     }
+
+    // 首条欢迎消息补头像
+    (function () {
+      var hello = document.getElementById('chatHello');
+      if (hello && !hello.querySelector('.av')) {
+        var img = document.createElement('img');
+        img.className = 'av';
+        img.alt = '';
+        img.src = botAva();
+        hello.insertBefore(img, hello.firstChild);
+      }
+    })();
 
     function ctxLine() {
       try {
