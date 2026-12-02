@@ -217,6 +217,24 @@
   @keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
   @keyframes toastOut{to{opacity:0;transform:translate(-50%,8px)}}
   .bar .btn.mini{padding:3px 9px;font-size:11.5px;border-radius:999px}
+
+  pre#output .okc{color:#2e9e5b}
+  pre#output .compilec{color:#d93b3b;font-weight:600}
+  pre#output .runc{color:#c98a1e}
+  pre#output .errline{display:inline-block;margin:2px 6px 2px 0;padding:2px 9px;
+    border:1px solid #f0c9cc;border-radius:999px;background:#fdecec;color:#d93b3b;
+    font-size:11.5px;cursor:pointer;text-decoration:none}
+  pre#output .errline:hover{background:#fbdcdc}
+  /* 移动端 */
+  @media (max-width:820px){
+    .doc{padding:12px}
+    #editorHost{min-height:44vh}
+    .work{grid-template-rows:1fr 170px}
+    header{padding:6px 10px}
+    .hrow2{gap:6px}
+    #mode{width:150px}
+    .kb-body{padding:12px}
+  }
   /* 顶栏去掉章/节下拉，改由左侧目录导航 */
   #chapter, #section{display:none!important}
   /* ===== 柔和主题 ===== */
@@ -443,7 +461,7 @@
   </div>    <span class="spacer"></span>
   <button class="btn" id="btnNav" title="显示/隐藏章节目录">☰ 目录</button>
   <button class="btn" id="btnKB" title="常用代码速查">📚 知识库</button>
-  <select id="aiLevel" title="AI 出题的难度" style="padding:6px 8px;font-size:12.5px"><option value="入门">入门</option><option value="普通">普通</option><option value="困难">困难</option></select>
+  <div class="seg" id="aiLevelSeg" title="AI 出题难度"><button data-ailv="入门" class="on">入门</button><button data-ailv="普通">普通</button><button data-ailv="困难">困难</button></div>
   <button class="btn" id="btnAI" title="用 AI 按当前小节出一道新题">✨ AI 出题</button>
   <button class="btn" id="btnSet" title="填写自己的 API Key">⚙ 设置</button>
   <button class="btn primary" id="btnRun">▶ 运行 / 判题</button>
@@ -12951,8 +12969,12 @@
 
   function render(parts) {
     el.output.innerHTML = parts.map(function (p) {
+      if (p.html) return p.html;
       return '<span class="' + (p.cls || '') + '">' + esc(p.text) + '</span>';
     }).join('');
+    el.output.querySelectorAll('[data-line]').forEach(function (a) {
+      a.addEventListener('click', function () { jumpToLine(Number(a.dataset.line)); });
+    });
   }
 
   // ---------------- 编译运行 ----------------
@@ -13617,7 +13639,7 @@
          + '作用：' + kbTarget.desc + '\n'
          + (kbTarget.note ? ('要点：' + kbTarget.note + '\n') : '')
          + '\n请出一道必须用到它的编程题，专门练这个点，难度：'
-         + (document.getElementById('aiLevel') || {value: '入门'}).value + '\n'
+         + aiLevel() + '\n'
          + '1. 题目要小，正确代码不超过 20 行，体现这个函数/语法的典型用法；\n'
          + '2. 优先用 C++，只有 C 版本的函数就用 C；只用标准输入输出；\n'
          + '3. 测试点 2~3 个，输入输出确定且唯一；\n'
@@ -13629,7 +13651,7 @@
       : null;
     var user = kbTarget ? kbUser :
       '语言：' + LANGS[state.lang].name + '\n章节：' + c.name + ' / ' + s.name + '\n本节要点：' + s.intro + '\n已有题目：' + (titles.join('、') || '无') +
-      '\n\n请出一道新的练习题，难度要求：' + (document.getElementById('aiLevel') || {value: '入门'}).value + '\n' +
+      '\n\n请出一道新的练习题，难度要求：' + aiLevel() + '\n' +
       '难度说明：入门=只考本节最基础的一个点，代码不超过 10 行；普通=要组合两个知识点或需要处理边界，代码 10~20 行；困难=要有算法思路或易错细节，代码 20~35 行。\n' +
       '要求：\n' +
       '1. 一题只考本节的点；\n' +
@@ -13736,11 +13758,13 @@
         var compileErr = (r.compile_output || '').trim();
 
         if (compileErr) {
-          lines.push({ ok: false, text: '测试点 ' + (i + 1) + '：编译错误\n' + compileErr + '\n' });
+          var badL = parseErrLines(compileErr);
+          if (badL.length) lines.push({ ok: false, html: errChips(badL) + '<br>' });
+          lines.push({ ok: false, cls: 'compilec', text: '测试点 ' + (i + 1) + '：编译错误\n' + compileErr + '\n' });
           break;
         }
         if (st !== 'Accepted') {
-          lines.push({ ok: false, text: '测试点 ' + (i + 1) + '：' + st + '\n' });
+          lines.push({ ok: false, cls: 'runc', text: '测试点 ' + (i + 1) + '：' + st + '\n' });
           continue;
         }
         if (out === expect) {
@@ -13760,7 +13784,8 @@
 
     var parts = [];
     lines.forEach(function (l) {
-      parts.push({ text: l.text, cls: l.ok ? 'okc' : 'badc' });
+      if (l.html) { parts.push({ html: l.html }); return; }
+      parts.push({ text: l.text, cls: l.cls || (l.ok ? 'okc' : 'badc') });
     });
     var allPass = passed === ex.tests.length;
     parts.push({
@@ -13772,6 +13797,34 @@
     el.run.disabled = false;
   }
 
+
+  // 从 gcc 报错里解析 行:列，生成可点击的行号
+  function parseErrLines(text) {
+    var out = [];
+    var re = /main\.(?:c|cpp):(\d+):(\d+):\s*(?:error|fatal error)/g;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      var ln = Number(m[1]);
+      if (out.indexOf(ln) < 0) out.push(ln);
+    }
+    return out;
+  }
+
+  function errChips(lines) {
+    return lines.map(function (n) {
+      return '<a class="errline" data-line="' + n + '">跳到第 ' + n + ' 行</a>';
+    }).join('');
+  }
+
+  function jumpToLine(n) {
+    if (!editor) return;
+    var line = Math.max(0, n - 1);
+    editor.focus();
+    editor.setCursor({ line: line, ch: 0 });
+    editor.scrollIntoView({ line: line, ch: 0 }, 120);
+    toast('已跳到第 ' + n + ' 行');
+  }
+
   function showSingleResult(d) {
     var st = (d.status && d.status.description) || '';
     var compile = (d.compile_output || '').trim();
@@ -13779,9 +13832,14 @@
     var err = (d.stderr || '').trim();
     var parts = [];
 
-    if (compile) { parts.push({ text: '【编译信息】\n' + compile + '\n\n', cls: 'badc' }); }
+    if (compile) {
+      var badLines = parseErrLines(compile);
+      parts.push({ text: '【编译错误】\n', cls: 'compilec' });
+      if (badLines.length) parts.push({ html: errChips(badLines) + '<br>' });
+      parts.push({ text: compile + '\n\n', cls: 'compilec' });
+    }
     if (out) { parts.push({ text: '【程序输出】\n' + out + '\n' }); }
-    if (err) { parts.push({ text: '\n【错误输出】\n' + err + '\n', cls: 'badc' }); }
+    if (err) { parts.push({ text: '\n【运行错误】\n' + err + '\n', cls: 'runc' }); }
     if (!compile && !out && !err) parts.push({ text: '（程序没有任何输出）\n', cls: 'dim' });
 
     var info = [];
@@ -13790,7 +13848,9 @@
     if (info.length) parts.push({ text: '\n—— ' + info.join(' · ') + ' ——\n', cls: 'dim' });
 
     render(parts);
-    setStatus(st || '完成', st === 'Accepted' ? 'ok' : 'bad');
+    var isRuntimeErr = !!err;
+    setStatus(st || (isRuntimeErr ? '运行错误' : '完成'),
+      st === 'Accepted' ? 'ok' : (isRuntimeErr ? 'warn' : 'bad'));
   }
 
   // ---------------- 初始化 ----------------
@@ -13831,6 +13891,13 @@
     d.textContent = msg;
     document.body.appendChild(d);
     setTimeout(function () { d.classList.add('out'); setTimeout(function () { d.remove(); }, 280); }, 1500);
+  }
+
+
+  // 难度选择
+  function aiLevel() {
+    var b = document.querySelector('#aiLevelSeg button.on');
+    return b ? b.dataset.ailv : '入门';
   }
 
   function renderNav() {
@@ -14019,6 +14086,15 @@
   if (clearBtn) clearBtn.addEventListener('click', function () {
     el.output.innerHTML = '';
     setStatus('就绪');
+  });
+  var aiSeg = document.getElementById('aiLevelSeg');
+  if (aiSeg) aiSeg.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      aiSeg.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      initSegSliders();
+      toast('AI 出题难度：' + b.dataset.ailv);
+    });
   });
   el.kb.addEventListener('click', function () { openKB(''); });
   document.getElementById('kbBack').addEventListener('click', closeKB);
