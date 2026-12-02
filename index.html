@@ -12716,8 +12716,8 @@
   }
 
   function storageKey() {
-    return 'cpplab.v2.' + state.chapter + '.' + state.mode + '.' +
-      (state.mode === 'ex' ? state.exerciseIndex : 'std');
+    return 'cpplab.v3.' + state.lang + '.' + state.chapter + '.' + state.sectionIndex +
+      '.' + state.mode + '.' + (state.mode === 'ex' ? state.exerciseIndex : 'std');
   }
 
   // ---------------- 编辑器 ----------------
@@ -12915,7 +12915,8 @@
         state.exerciseIndex = Number(btn.dataset.start);
         aiExercise = null;
         var ex = section().ex[state.exerciseIndex];
-        setCode(savedCode(ex.starter));
+        try { localStorage.removeItem(storageKey()); } catch (e) {}
+        setCode(ex.starter);
         el.fileLabel.textContent = '习题 ' + (state.exerciseIndex + 1) + '.cpp';
         renderDoc();
         setStatus('开始第 ' + (state.exerciseIndex + 1) + ' 题', 'ok');
