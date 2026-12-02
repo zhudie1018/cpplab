@@ -235,6 +235,9 @@
   pre#output .errline:hover{background:#fbdcdc}
   /* 移动端 */
   @media (max-width:820px){
+    .CodeMirror{font-size:16px;line-height:1.65}
+    .CodeMirror-lines{padding:10px 0}
+    body{min-height:100dvh}
     .doc{padding:12px}
     #editorHost{min-height:44vh}
     .work{grid-template-rows:1fr 170px}
@@ -12761,6 +12764,15 @@
 
   function getCode() { return editor ? editor.getValue() : el.fallback.value; }
 
+
+  // 载入前确认：编辑器里已有内容就提醒
+  function confirmReplace(newCode) {
+    var cur = getCode();
+    if (!cur || !cur.trim()) return true;
+    if (cur.trim() === String(newCode || '').trim()) return true;
+    return confirm('编辑器里已经有代码，载入会覆盖它。继续吗？');
+  }
+
   function setCode(code) {
     if (editor) editor.setValue(code); else el.fallback.value = code;
     try { localStorage.setItem(storageKey(), code); } catch (e) {}
@@ -12905,7 +12917,9 @@
 
     el.doc.querySelectorAll('[data-load-std]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        setCode(section().std[Number(btn.dataset.loadStd)].code);
+        var target = section().std[Number(btn.dataset.loadStd)].code;
+        if (!confirmReplace(target)) return;
+        setCode(target);
         setStatus('已载入标准写法', 'ok');
         toast('示例已载入编辑器，可直接修改运行');
         var oldText = btn.textContent;
@@ -12971,7 +12985,9 @@
     el.doc.querySelectorAll('[data-ai-loadans]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (aiExercise && (aiExercise.solution || aiExercise.answer)) {
-          setCode(aiExercise.solution || aiExercise.answer);
+          var tgt = aiExercise.solution || aiExercise.answer;
+          if (!confirmReplace(tgt)) return;
+          setCode(tgt);
           setStatus('已载入参考解法', 'ok');
         }
       });
@@ -13848,7 +13864,9 @@
     var code = getCode();
     if (!code.trim()) { setStatus('没有代码', 'warn'); return; }
 
+    var runLabel = el.run.textContent;
     el.run.disabled = true;
+    el.run.textContent = state.mode === 'ex' ? '判题中…' : '编译中…';
     setStatus(state.mode === 'ex' ? '判题中…' : '编译运行中…', 'warn');
     render([{ text: '正在提交到编译服务…\n', cls: 'dim' }]);
 
@@ -13862,6 +13880,7 @@
         setStatus('运行失败', 'bad');
       }
       el.run.disabled = false;
+      el.run.textContent = runLabel;
       return;
     }
 
@@ -13909,6 +13928,13 @@
       parts.push({ text: l.text, cls: l.cls || (l.ok ? 'okc' : 'badc') });
     });
     var allPass = passed === ex.tests.length;
+    if (allPass) {
+      try {
+        var list = loadDone();
+        var k = state.chapter + '|' + state.sectionIndex;
+        if (list.indexOf(k) < 0) { list.push(k); saveDone(list); renderNav(); }
+      } catch (e) {}
+    }
     parts.push({
       text: '\n' + (allPass ? '✓ 全部通过（' + passed + '/' + ex.tests.length + '）' : '通过 ' + passed + '/' + ex.tests.length),
       cls: allPass ? 'okc' : 'badc'
