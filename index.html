@@ -576,6 +576,7 @@
           换首页背景 <input type="file" id="bgImg" accept="image/*" style="display:none">
         </label>
         <button class="btn" id="avaReset">恢复默认</button>
+        <button class="btn" id="clearAllLocal">清空本机草稿与进度</button>
       </div>
       <div style="font-size:11.5px;color:var(--dim);margin-top:6px">
         图片不会上传，只保存在本机浏览器；清缓存会丢。
@@ -12716,7 +12717,7 @@
   }
 
   function storageKey() {
-    return 'cpplab.v3.' + state.lang + '.' + state.chapter + '.' + state.sectionIndex +
+    return 'cpplab.v4.' + state.lang + '.' + state.chapter + '.' + state.sectionIndex +
       '.' + state.mode + '.' + (state.mode === 'ex' ? state.exerciseIndex : 'std');
   }
 
@@ -14206,6 +14207,22 @@
       initSegSliders();
       toast('AI 出题难度：' + b.dataset.ailv);
     });
+  });
+  var clearAll = document.getElementById('clearAllLocal');
+  if (clearAll) clearAll.addEventListener('click', function () {
+    var n = 0;
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k.indexOf('cpplab.') === 0 || k.indexOf('doneprog_') === 0 ||
+            k.indexOf('sol_') === 0 || k.indexOf('cpplab_ans_') === 0) {
+          localStorage.removeItem(k);
+          n++;
+        }
+      });
+    } catch (e) {}
+    setStatus('已清空 ' + n + ' 项本机数据', 'ok');
+    toast('已清空 ' + n + ' 项，刷新后所有题目回到初始状态');
+    setTimeout(function () { location.reload(); }, 1200);
   });
   el.kb.addEventListener('click', function () { openKB(''); });
   document.getElementById('kbBack').addEventListener('click', closeKB);
