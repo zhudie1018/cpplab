@@ -235,6 +235,16 @@
     #mode{width:150px}
     .kb-body{padding:12px}
   }
+
+  .act-row{display:flex;gap:8px;margin-top:8px}
+  .act-row .btn{flex:1;text-align:center;padding:7px 0;font-size:12.5px}
+  .diff{background:#0f1729;border-radius:10px;padding:10px 12px;font-family:Consolas,monospace;
+    font-size:12px;line-height:1.7;max-height:320px;overflow:auto;margin:6px 0}
+  .diff div{white-space:pre-wrap;word-break:break-word}
+  .diff .same{color:#9fb0cc}
+  .diff .del{color:#ff9a9a;background:rgba(217,59,59,.12)}
+  .diff .add{color:#8fe0b0;background:rgba(46,158,91,.12)}
+  .diff .ln{display:inline-block;width:30px;color:#5b6b8a}
   /* 顶栏去掉章/节下拉，改由左侧目录导航 */
   #chapter, #section{display:none!important}
   /* ===== 柔和主题 ===== */
@@ -12865,12 +12875,17 @@
         html += '<span class="tag">' + e.tests.length + ' 个测试点</span>';
         html += '<span class="tag">' + esc(s.name) + '</span>';
         html += '</div>';
-        html += '<div style="margin-top:10px;display:flex;gap:8px">';
-        html += '<button class="btn primary" data-start="' + i + '">' + (active ? '重新载入起始代码' : '做这题') + '</button>';
-        html += '<button class="btn" data-hint="' + i + '">看提示</button>';
-        html += '<button class="btn" data-answer="' + i + '">看答案</button>';
+        html += '<div style="margin-top:10px">';
+        html += '<button class="btn primary" style="width:100%" data-start="' + i + '">' +
+          (active ? '重新载入起始代码' : '做这题') + '</button>';
+        html += '</div>';
+        html += '<div class="act-row">';
+        html += '<button class="btn" data-hint="' + i + '">💡 提示</button>';
+        html += '<button class="btn" data-diff="' + i + '">🔍 比对</button>';
+        html += '<button class="btn" data-answer="' + i + '">📄 答案</button>';
         html += '</div>';
         html += '<div class="hint hidden" id="answer-' + i + '" style="margin-top:8px"></div>';
+        html += '<div class="hint hidden" id="diff-' + i + '" style="margin-top:8px"></div>';
         html += '<div class="hint hidden" id="hint-' + i + '" style="margin-top:8px;font-size:12.5px;color:var(--muted)">' +
           esc(e.hint) + '</div>';
         html += '</div>';
@@ -12904,6 +12919,11 @@
         el.fileLabel.textContent = '习题 ' + (state.exerciseIndex + 1) + '.cpp';
         renderDoc();
         setStatus('开始第 ' + (state.exerciseIndex + 1) + ' 题', 'ok');
+      });
+    });
+    el.doc.querySelectorAll('[data-diff]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        showDiff(Number(btn.dataset.diff));
       });
     });
     el.doc.querySelectorAll('[data-answer]').forEach(function (btn) {
@@ -13540,6 +13560,96 @@
     el.kbd.classList.add('hidden');
     closeKB();
     generateAI();
+  }
+
+
+  // ===== 提示 / 比对 / 答案 =====
+  function solKey(i) { return 'sol_' + state.lang + '_' + state.chapter + '_' + state.sectionIndex + '_' + i; }
+
+  function cachedSolution(i) {
+    var ex = section().ex[i];
+    if (ex && ex.solution) return ex.solution;
+    try { return localStorage.getItem(solKey(i)) || ''; } catch (e) { return ''; }
+  }
+
+  async function ensureSolution(i) {
+    var c = cachedSolution(i);
+    if (c) return c;
+    if (!apiKey()) throw new Error('需要先在「⚙ 设置」里填 API Key，才能生成参考解法');
+    var ex = section().ex[i];
+    var testsText = ex.tests.map(function (t, k) {
+      return '测试点' + (k + 1) + ' 输入：' + JSON.stringify(t.stdin) +
+        ' 期望输出：' + JSON.stringify(t.expect);
+    }).join('\n');
+    var res = await fetch(apiBase() + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey() },
+      body: JSON.stringify({
+        model: apiModel(),
+        messages: [
+          { role: 'system', content: '你是 C++ 老师，只输出完整代码，不要解释。' },
+          { role: 'user', content: '题目：' + ex.title + '\n' + ex.prompt + '\n\n' + testsText +
+            '\n\n给出完整可编译的 C++ 程序（含 #include 和 main），只输出代码。' }
+        ],
+        temperature: 0.2,
+        max_tokens: 1200
+      })
+    });
+    if (!res.ok) throw new Error('接口返回 HTTP ' + res.status);
+    var data = await res.json();
+    var code = ((data.choices && data.choices[0] && data.choices[0].message.content) || '')
+      .replace(/^```[a-zA-Z]*\s*/g, '').replace(/```\s*$/g, '').trim();
+    if (code.indexOf('int main') < 0) throw new Error('AI 没有返回完整程序');
+    try { localStorage.setItem(solKey(i), code); } catch (e) {}
+    return code;
+  }
+
+  function lineDiff(a, b) {
+    var n = a.length, m = b.length, dp = [];
+    for (var i = 0; i <= n; i++) { dp[i] = new Array(m + 1).fill(0); }
+    for (i = n - 1; i >= 0; i--) {
+      for (var j = m - 1; j >= 0; j--) {
+        dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    var out = [], x = 0, y = 0;
+    while (x < n && y < m) {
+      if (a[x] === b[y]) { out.push({ t: 'same', s: a[x] }); x++; y++; }
+      else if (dp[x + 1][y] >= dp[x][y + 1]) { out.push({ t: 'del', s: a[x] }); x++; }
+      else { out.push({ t: 'add', s: b[y] }); y++; }
+    }
+    while (x < n) out.push({ t: 'del', s: a[x++] });
+    while (y < m) out.push({ t: 'add', s: b[y++] });
+    return out;
+  }
+
+  async function showDiff(i) {
+    var box = document.getElementById('diff-' + i);
+    if (!box) return;
+    box.classList.remove('hidden');
+    box.innerHTML = '<div style="color:var(--muted);font-size:12px">正在准备参考解法…</div>';
+    try {
+      var ref = await ensureSolution(i);
+      var mine = getCode().split('\n');
+      var theirs = ref.split('\n');
+      var d = lineDiff(mine, theirs);
+      var html = '<div style="font-size:12px;color:var(--muted);margin-bottom:6px">' +
+        '红 = 你的代码里有/不同　绿 = 参考解法的写法</div><div class="diff">';
+      var lnNo = 0;
+      d.forEach(function (row) {
+        if (row.t !== 'add') lnNo++;
+        html += '<div class="' + row.t + '"><span class="ln">' +
+          (row.t === 'add' ? '' : lnNo) + '</span>' +
+          (row.t === 'add' ? '+ ' : (row.t === 'del' ? '- ' : '  ')) +
+          esc(row.s) + '</div>';
+      });
+      html += '</div>';
+      box.innerHTML = html;
+      setStatus('已比对', 'ok');
+    } catch (e) {
+      box.innerHTML = '<div style="color:#d93b3b;font-size:12.5px">' + esc(e.message) + '</div>';
+      setStatus('比对失败', 'bad');
+    }
   }
 
   function answerCacheKey(i) {
