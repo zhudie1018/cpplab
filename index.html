@@ -12770,8 +12770,15 @@
         html += '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">';
         html += '<button class="btn primary" data-ai-run="1">判这一题</button>';
         html += '<button class="btn" data-ai-new="1">换一题</button>';
+        html += '<button class="btn" data-ai-answer="1">看答案</button>';
         html += '<button class="btn" data-ai-close="1">回到章节题</button>';
         html += '</div>';
+        if (ae.solution || ae.answer) {
+          html += '<div class="hidden" id="ai-answer" style="margin-top:10px">' +
+            '<div style="font-size:12px;font-weight:700;color:#2e7d6b;margin-bottom:6px">参考解法</div>' +
+            '<div class="code" style="margin:0 0 8px">' + esc(ae.solution || ae.answer) + '</div>' +
+            '<button class="btn" data-ai-loadans="1">载入编辑器</button></div>';
+        }
         if (ae.hint) {
           html += '<div class="hint hidden" id="ai-hint" style="margin-top:8px;font-size:12.5px;color:var(--muted)">' + esc(ae.hint) + '</div>';
           html += '<div style="margin-top:8px"><button class="btn" data-ai-hint="1">看提示</button></div>';
@@ -12873,6 +12880,25 @@
     });
     el.doc.querySelectorAll('[data-ai-run]').forEach(function (btn) {
       btn.addEventListener('click', run);
+    });
+    el.doc.querySelectorAll('[data-ai-answer]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var box = document.getElementById('ai-answer');
+        if (box) {
+          box.classList.toggle('hidden');
+          btn.textContent = box.classList.contains('hidden') ? '看答案' : '收起答案';
+        } else {
+          setStatus('这道题 AI 没给参考解法，可以点「换一题」', 'warn');
+        }
+      });
+    });
+    el.doc.querySelectorAll('[data-ai-loadans]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (aiExercise && (aiExercise.solution || aiExercise.answer)) {
+          setCode(aiExercise.solution || aiExercise.answer);
+          setStatus('已载入参考解法', 'ok');
+        }
+      });
     });
     el.doc.querySelectorAll('[data-ai-new]').forEach(function (btn) {
       btn.addEventListener('click', generateAI);
