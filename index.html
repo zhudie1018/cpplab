@@ -14234,6 +14234,13 @@
 
   initSegSliders();
   window.addEventListener('resize', initSegSliders);
+  if (location.search.indexOf('mode=ex') >= 0) {
+    state.mode = 'ex';
+    el.mode.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.mode === 'ex');
+    });
+    el.run.textContent = '\u25b6 \u5224\u9898';
+  }
   initEditor();
   fillChapters();
   fillSections();
