@@ -13019,6 +13019,21 @@
       if (p.html) return p.html;
       return '<span class="' + (p.cls || '') + '">' + esc(p.text) + '</span>';
     }).join('');
+    el.output.querySelectorAll('[data-nextsec]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var secs = chapter().sections;
+        if (state.sectionIndex + 1 < secs.length) {
+          state.sectionIndex++;
+          state.exerciseIndex = 0;
+          aiExercise = null;
+          el.section.value = String(state.sectionIndex);
+          loadCurrent();
+          toast('已进入下一节');
+        } else {
+          toast('这一章已经学完啦，去下一章看看吧');
+        }
+      });
+    });
     el.output.querySelectorAll('[data-line]').forEach(function (a) {
       a.addEventListener('click', function () { jumpToLine(Number(a.dataset.line)); });
     });
@@ -13939,9 +13954,14 @@
       text: '\n' + (allPass ? '✓ 全部通过（' + passed + '/' + ex.tests.length + '）' : '通过 ' + passed + '/' + ex.tests.length),
       cls: allPass ? 'okc' : 'badc'
     });
+    if (allPass) {
+      parts.push({ html: '<br><button class="btn" style="margin-top:8px" data-nextsec="1">下一节 →</button>' });
+    }
     render(parts);
     setStatus(allPass ? '通过' : '未通过', allPass ? 'ok' : 'bad');
     el.run.disabled = false;
+    el.run.textContent = runLabel;
+    if (allPass) toast('全部通过，本节已自动标记完成 ✓');
   }
 
 
