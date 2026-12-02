@@ -13560,6 +13560,8 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !drawer.classList.contains('hidden')) close();
     });
+
+    if (location.search.indexOf('chat=1') >= 0) setTimeout(open, 400);
   })();
 
   function moveSegSlider(seg) {
