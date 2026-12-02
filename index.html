@@ -196,6 +196,27 @@
   .doc{scrollbar-gutter:stable}
   .work{scrollbar-gutter:stable}
 
+
+  /* 目录完成状态 */
+  .nav-progress{height:4px;background:#f4e6ea;border-radius:99px;margin:2px 14px 6px;overflow:hidden}
+  .nav-progress i{display:block;height:100%;background:linear-gradient(90deg,#e6a3b1,#d98a9c);width:0;transition:width .3s ease}
+  .nav-progtext{font-size:10.5px;color:var(--dim);padding:0 14px 8px}
+  .nav-sec{display:flex;align-items:center;gap:6px}
+  .nav-sec .nav-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav-ck{width:15px;height:15px;border:1.5px solid #e7cfd6;border-radius:5px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;
+    transition:all .18s ease;background:#fff}
+  .nav-ck:hover{border-color:var(--blue)}
+  .nav-ck.on{background:var(--blue);border-color:var(--blue);color:#fff}
+  .nav-sec.done .nav-name{color:var(--dim);text-decoration:line-through}
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:300;
+    background:rgba(74,59,65,.92);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:999px;
+    box-shadow:0 8px 24px rgba(120,90,100,.28);animation:toastIn .22s ease both}
+  .toast.out{animation:toastOut .25s ease forwards}
+  @keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+  @keyframes toastOut{to{opacity:0;transform:translate(-50%,8px)}}
+  .bar .btn.mini{padding:3px 9px;font-size:11.5px;border-radius:999px}
   /* 顶栏去掉章/节下拉，改由左侧目录导航 */
   #chapter, #section{display:none!important}
   /* ===== 柔和主题 ===== */
@@ -458,11 +479,13 @@
       <div class="bar">
         <span style="font-size:12.5px;color:var(--muted)" id="fileLabel">main.cpp</span>
         <span class="status"><span class="dot" id="dot"></span><span id="statusText">就绪</span></span>
+        <button class="btn mini" id="btnCopy" title="复制当前代码">复制</button>
       </div>
       <div id="editorHost"><textarea id="fallbackEditor" spellcheck="false"></textarea></div>
     </div>
     <div class="pane">
-      <div class="bar"><span style="font-size:12.5px;color:var(--muted)">输出 / 判题结果</span></div>
+      <div class="bar"><span style="font-size:12.5px;color:var(--muted)">输出 / 判题结果</span>
+        <button class="btn mini" id="btnClearOut" style="margin-left:auto" title="清空输出">清空</button></div>
       <pre id="output"></pre>
     </div>
   </section>
@@ -12841,6 +12864,7 @@
       btn.addEventListener('click', function () {
         setCode(section().std[Number(btn.dataset.loadStd)].code);
         setStatus('已载入标准写法', 'ok');
+        toast('示例已载入编辑器，可直接修改运行');
         var oldText = btn.textContent;
         btn.textContent = '已载入 ✓';
         btn.classList.add('done');
@@ -13772,18 +13796,63 @@
   // ---------------- 初始化 ----------------
 
   // ===== 左侧章节目录 =====
+
+  // ---- 完成进度（localStorage）----
+  function progKey() { return 'doneprog_' + state.lang + '_' + state.level; }
+
+  function loadDone() {
+    try { return JSON.parse(localStorage.getItem(progKey()) || '[]'); } catch (e) { return []; }
+  }
+
+  function saveDone(list) {
+    try { localStorage.setItem(progKey(), JSON.stringify(list)); } catch (e) {}
+  }
+
+  function isDone(chId, si) { return loadDone().indexOf(chId + '|' + si) >= 0; }
+
+  function toggleDone(chId, si) {
+    var list = loadDone();
+    var key = chId + '|' + si;
+    var i = list.indexOf(key);
+    if (i >= 0) list.splice(i, 1); else list.push(key);
+    saveDone(list);
+    renderNav();
+  }
+
+  function chapterProgress(ch) {
+    var done = 0;
+    ch.sections.forEach(function (s, si) { if (isDone(ch.id, si)) done++; });
+    return { done: done, total: ch.sections.length };
+  }
+
+  function toast(msg) {
+    var d = document.createElement('div');
+    d.className = 'toast';
+    d.textContent = msg;
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('out'); setTimeout(function () { d.remove(); }, 280); }, 1500);
+  }
+
   function renderNav() {
     var host = document.getElementById('navTree');
     if (!host) return;
     var chs = LANGS[state.lang][state.level];
-    var html = '';
+    var cur = chs.filter(function (c) { return c.id === state.chapter; })[0] || chs[0];
+    var pr = chapterProgress(cur);
+    var pct = pr.total ? Math.round(pr.done / pr.total * 100) : 0;
+    var html = '<div class="nav-progress"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="nav-progtext">本章已完成 ' + pr.done + '/' + pr.total + '</div>';
+
     chs.forEach(function (c) {
       var open = c.id === state.chapter;
       html += '<div class="nav-ch' + (open ? ' open' : '') + '" data-ch="' + c.id + '">' + esc(c.name) + '</div>';
       if (open) {
         c.sections.forEach(function (s, si) {
-          html += '<div class="nav-sec' + (si === state.sectionIndex ? ' on' : '') +
-            '" data-sec="' + si + '">' + esc(s.name) + '</div>';
+          var dn = isDone(c.id, si);
+          html += '<div class="nav-sec' + (si === state.sectionIndex ? ' on' : '') + (dn ? ' done' : '') +
+            '" data-sec="' + si + '">' +
+            '<span class="nav-ck' + (dn ? ' on' : '') + '" data-ck="' + si + '">✓</span>' +
+            '<span class="nav-name">' + esc(s.name) + '</span></div>';
         });
       }
     });
@@ -13797,6 +13866,12 @@
         el.chapter.value = state.chapter;
         fillSections();
         loadCurrent();
+      });
+    });
+    host.querySelectorAll('[data-ck]').forEach(function (ck) {
+      ck.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        toggleDone(state.chapter, Number(ck.dataset.ck));
       });
     });
     host.querySelectorAll('.nav-sec').forEach(function (n) {
@@ -13932,6 +14007,18 @@
   var navBtn = document.getElementById('btnNav');
   if (navBtn) navBtn.addEventListener('click', function () {
     document.body.classList.toggle('nav-hidden');
+  });
+  var copyBtn = document.getElementById('btnCopy');
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    var code = getCode();
+    if (navigator.clipboard) navigator.clipboard.writeText(code);
+    setStatus('已复制代码', 'ok');
+    toast('代码已复制到剪贴板');
+  });
+  var clearBtn = document.getElementById('btnClearOut');
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    el.output.innerHTML = '';
+    setStatus('就绪');
   });
   el.kb.addEventListener('click', function () { openKB(''); });
   document.getElementById('kbBack').addEventListener('click', closeKB);
