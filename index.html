@@ -523,8 +523,8 @@
     </div>
     <button class="btn primary big" id="welcomeStart">开始写代码 →</button>
     <div class="quick">
-      <button class="btn" id="welcomeRandom">🎲 随机来一题</button>
-      <button class="btn" id="welcomeKB">📚 翻翻知识库</button>
+      <button class="btn" id="welcomeRandom">随机来一题</button>
+      <button class="btn" id="welcomeKB">翻翻知识库</button>
     </div>
     <div class="welcome-hint">按 Enter 或点任意处也能开始</div>
     <div class="welcome-skip" id="welcomeSkip">先随便看看</div>
@@ -539,13 +539,13 @@
     <span class="hello-text" id="helloText">今天也一起加油呀～</span>
   </div>    <span class="spacer"></span>
   <button class="btn" id="btnNav" title="显示/隐藏章节目录">☰ 目录</button>
-  <button class="btn" id="btnPhone" title="电脑 / 手机视图切换">📱 手机模式</button>
-  <button class="btn" id="btnChat" title="随时问 AI 知识点">💬 AI 答疑</button>
-  <button class="btn" id="btnKB" title="常用代码速查">📚 知识库</button>
+  <button class="btn" id="btnPhone" title="电脑 / 手机视图切换">手机模式</button>
+  <button class="btn" id="btnChat" title="随时问 AI 知识点">AI 答疑</button>
+  <button class="btn" id="btnKB" title="常用代码速查">知识库</button>
   <div class="seg" id="aiLevelSeg" title="AI 出题难度"><button data-ailv="入门" class="on">入门</button><button data-ailv="普通">普通</button><button data-ailv="困难">困难</button></div>
-  <button class="btn" id="btnAI" title="用 AI 按当前小节出一道新题">✨ AI 出题</button>
-  <button class="btn" id="btnSet" title="填写自己的 API Key">⚙ 设置</button>
-  <button class="btn primary" id="btnRun">▶ 运行 / 判题</button>
+  <button class="btn" id="btnAI" title="用 AI 按当前小节出一道新题">AI 出题</button>
+  <button class="btn" id="btnSet" title="填写自己的 API Key">设置</button>
+  <button class="btn primary" id="btnRun">运行 / 判题</button>
   <button class="btn" id="btnReset">重置代码</button>
   </div>
   <div class="hrow hrow2"><div class="seg" id="lang">
@@ -620,7 +620,7 @@
 <div class="kbpage hidden" id="kbpage">
   <div class="kb-top">
     <button class="btn" id="kbBack">← 返回</button>
-    <div class="kb-title">📚 知识库</div>
+    <div class="kb-title">知识库</div>
     <input id="kbSearch" class="kb-search" placeholder="搜功能：排序、读取一行、保留小数、开平方、栈、文件读写…" autocomplete="off">
   </div>
   <div class="kb-body">
@@ -1769,7 +1769,7 @@
         html += '</div>';
       }
       if (s.ex.length === 0) {
-        html += '<p>这一节暂时没有练习题，可以点右上角「✨ AI 出题」现场生成一道。</p>';
+        html += '<p>这一节暂时没有练习题，可以点右上角「AI 出题」现场生成一道。</p>';
       }
       // 难度分层：入门 / 普通 / 困难
       var levels = ['全部', '入门', '普通', '困难'];
@@ -1809,9 +1809,9 @@
           (active ? '重新载入起始代码' : '做这题') + '</button>';
         html += '</div>';
         html += '<div class="act-row">';
-        html += '<button class="btn" data-hint="' + i + '">💡 提示</button>';
-        html += '<button class="btn" data-diff="' + i + '">🔍 比对</button>';
-        html += '<button class="btn" data-answer="' + i + '">📄 答案</button>';
+        html += '<button class="btn" data-hint="' + i + '">提示</button>';
+        html += '<button class="btn" data-diff="' + i + '">比对</button>';
+        html += '<button class="btn" data-answer="' + i + '">答案</button>';
         html += '</div>';
         html += '<div class="hint hidden" id="answer-' + i + '" style="margin-top:8px"></div>';
         html += '<div class="hint hidden" id="diff-' + i + '" style="margin-top:8px"></div>';
@@ -2379,7 +2379,7 @@
     async function ask(q) {
       if (busy) return;
       if (!apiKey()) {
-        addMsg('bot', '还没有填 API Key。点右上角「⚙ 设置」填上就能用了，Key 只存在你的浏览器里。');
+        addMsg('bot', '还没有填 API Key。点右上角「设置」填上就能用了，Key 只存在你的浏览器里。');
         return;
       }
       if (!q.trim()) return;
@@ -2464,7 +2464,7 @@
 
     function apply(on) {
       document.body.classList.toggle('phone-mode', on);
-      btn.textContent = on ? '💻 电脑模式' : '📱 手机模式';
+      btn.textContent = on ? '电脑模式' : '手机模式';
       try { localStorage.setItem('phone_mode', on ? '1' : '0'); } catch (e) {}
       setTimeout(function () { if (typeof editor !== 'undefined' && editor) editor.refresh(); }, 220);
     }
@@ -2562,7 +2562,7 @@
             esc(k.note).replace(/\n/g, '<br>') + '</div>';
         }
         codeHtml += '<div class="kb-actions">' +
-          '<button class="btn" data-kbd-ai="' + KB.indexOf(k) + '">✨ AI 出题</button></div>';
+          '<button class="btn" data-kbd-ai="' + KB.indexOf(k) + '">AI 出题</button></div>';
         codeHtml += '</div>';
       });
     });
@@ -2643,7 +2643,7 @@
       bodyHtml += '<div class="kbd-actions">' +
         '<button class="btn primary" data-kbd-load="' + index + '">载入编辑器</button>' +
         '<button class="btn" data-kbd-copy="' + index + '">复制代码</button>' +
-        '<button class="btn" data-kbd-ai="' + index + '">✨ AI 出题</button></div>';
+        '<button class="btn" data-kbd-ai="' + index + '">AI 出题</button></div>';
     } else {
       var hd = HEADERS[index];
       if (!hd) return;
@@ -2714,7 +2714,7 @@
   async function ensureSolution(i) {
     var c = cachedSolution(i);
     if (c) return c;
-    if (!apiKey()) throw new Error('需要先在「⚙ 设置」里填 API Key，才能生成参考解法');
+    if (!apiKey()) throw new Error('需要先在「设置」里填 API Key，才能生成参考解法');
     var ex = section().ex[i];
     var testsText = ex.tests.map(function (t, k) {
       return '测试点' + (k + 1) + ' 输入：' + JSON.stringify(t.stdin) +
@@ -2812,7 +2812,7 @@
 
     if (!apiKey()) {
       box.innerHTML = '<div style="color:var(--dim)">还没有答案。填了 API Key 后这里会显示 AI 写的参考解法；' +
-        '也可以先点「⚙ 设置」配一下。</div>';
+        '也可以先点「设置」配一下。</div>';
       setStatus('需要先填 API Key', 'warn');
       return;
     }
@@ -2930,7 +2930,7 @@
           response_format: { type: 'json_object' }
         })
       });
-      if (res.status === 401) throw new Error('API Key 无效或已失效（401），点右上角「⚙ 设置」重新填');
+      if (res.status === 401) throw new Error('API Key 无效或已失效（401），点右上角「设置」重新填');
       if (res.status === 402) throw new Error('账户余额不足（402）');
       if (res.status === 429) throw new Error('请求太频繁（429），等几秒再试');
       if (!res.ok) throw new Error('接口返回 HTTP ' + res.status);
@@ -2956,7 +2956,7 @@
       el.mode.querySelectorAll('button').forEach(function (x) {
         x.classList.toggle('on', x.dataset.mode === 'ex');
       });
-      el.run.textContent = '▶ 判题';
+      el.run.textContent = '判题';
       renderDoc();
       setStatus('已生成：' + obj.title, 'ok');
       verifyAI(obj);   // 后台跑一遍参考解法，校准测试点
@@ -2964,7 +2964,7 @@
       setStatus('出题失败', 'bad');
       render([
         { text: 'AI 出题失败：' + e.message + '\n', cls: 'badc' },
-        { text: '\n检查一下：①「⚙ 设置」里的 Key 是否正确；② 网络能否访问接口地址；③ 账户是否有余额。\n', cls: 'dim' }
+        { text: '\n检查一下：①「设置」里的 Key 是否正确；② 网络能否访问接口地址；③ 账户是否有余额。\n', cls: 'dim' }
       ]);
     } finally {
       aiBusy = false;
@@ -3322,7 +3322,7 @@
       if (state.mode === 'ex') {
         if (s.ex.length) setCode(savedCode(s.ex[0].starter));
         el.fileLabel.textContent = '习题 1.cpp';
-        el.run.textContent = '▶ 判题';
+        el.run.textContent = '判题';
       } else {
         if (s.std.length) setCode(savedCode(s.std[0].code));
         el.fileLabel.textContent = 'main.cpp';
