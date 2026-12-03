@@ -284,8 +284,9 @@
   body.phone-mode{max-width:430px;margin:0 auto;background:var(--bg);
     box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(150,110,120,.18);min-height:100dvh}
   body.phone-mode header{position:sticky;top:0;z-index:90}
-  body.phone-mode .hrow1{flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}
-  body.phone-mode .hrow1::-webkit-scrollbar{display:none}
+  body.phone-mode #brand,body.phone-mode .hello{display:none}
+  body.phone-mode .hrow1{flex-wrap:wrap;gap:5px;overflow:visible}
+  body.phone-mode .hrow1 .spacer{display:none}
   body.phone-mode .hrow1 .btn{font-size:11.5px;padding:5px 8px;white-space:nowrap}
   body.phone-mode #aiLevelSeg{display:none}
   body.phone-mode #btnPhone{order:-1}
