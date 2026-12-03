@@ -3405,6 +3405,23 @@
     if (e.target === el.modal) closeSettings();
   });
   el.reset.addEventListener('click', function () {
+    var target = (state.mode === 'ex' && currentEx())
+      ? currentEx().starter
+      : (section().std[0] ? section().std[0].code : '');
+    var cur = getCode() || '';
+
+    // 没动过就不打扰
+    if (cur.trim() && cur.trim() === String(target).trim()) {
+      toast('代码已经是初始状态了');
+      return;
+    }
+    if (cur.trim()) {
+      if (!confirm('确定要把代码重置为初始状态吗？\n当前写的内容会丢失。')) {
+        setStatus('已取消重置', 'warn');
+        return;
+      }
+    }
+
     if (state.mode === 'ex' && currentEx()) {
       setCode(currentEx().starter);
     } else {
@@ -3412,6 +3429,7 @@
       if (s.std.length) setCode(s.std[0].code);
     }
     setStatus('已重置', 'warn');
+    toast('代码已重置为初始状态');
   });
 
   initSegSliders();
