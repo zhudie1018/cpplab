@@ -279,6 +279,27 @@
 
 
 
+
+  /* ===== 手机模式（手动切换）===== */
+  body.phone-mode{max-width:430px;margin:0 auto;background:var(--bg);
+    box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(150,110,120,.18);min-height:100dvh}
+  body.phone-mode header{position:sticky;top:0;z-index:90}
+  body.phone-mode .hrow1{flex-wrap:wrap;gap:6px}
+  body.phone-mode .hrow1 .btn,body.phone-mode .hrow1 #aiLevelSeg{font-size:11.5px;padding:5px 9px}
+  body.phone-mode #brand{font-size:14px}
+  body.phone-mode main{flex-direction:column}
+  body.phone-mode .sidenav{display:none}
+  body.phone-mode .doc{flex:0 0 40%;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  body.phone-mode .work{flex:1 1 auto;width:100%;grid-template-rows:1fr 150px}
+  body.phone-mode .CodeMirror{font-size:15px;line-height:1.6}
+  body.phone-mode .drawer{width:100%;max-width:100%}
+  body.phone-mode .welcome-card{padding:24px 18px;border-radius:22px}
+  body.phone-mode .welcome h1{font-size:24px}
+  body.phone-mode .kbpage{max-width:100%}
+  body.phone-mode .modal .box{width:calc(100% - 28px);max-height:80vh;overflow:auto}
+  @media (min-width:821px){
+    body.phone-mode{min-height:100vh;padding-bottom:20px}
+  }
   /* ===== AI 答疑抽屉 ===== */
   .drawer{position:fixed;top:0;right:0;bottom:0;width:390px;max-width:92vw;z-index:220;
     background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;
@@ -510,6 +531,7 @@
     <span class="hello-text" id="helloText">今天也一起加油呀～</span>
   </div>    <span class="spacer"></span>
   <button class="btn" id="btnNav" title="显示/隐藏章节目录">☰ 目录</button>
+  <button class="btn" id="btnPhone" title="电脑 / 手机视图切换">📱 手机模式</button>
   <button class="btn" id="btnChat" title="随时问 AI 知识点">💬 AI 答疑</button>
   <button class="btn" id="btnKB" title="常用代码速查">📚 知识库</button>
   <div class="seg" id="aiLevelSeg" title="AI 出题难度"><button data-ailv="入门" class="on">入门</button><button data-ailv="普通">普通</button><button data-ailv="困难">困难</button></div>
@@ -2424,6 +2446,31 @@
     });
 
     if (location.search.indexOf('chat=1') >= 0) setTimeout(open, 400);
+  })();
+
+
+  // ===== 手机模式切换 =====
+  (function () {
+    var btn = document.getElementById('btnPhone');
+    if (!btn) return;
+
+    function apply(on) {
+      document.body.classList.toggle('phone-mode', on);
+      btn.textContent = on ? '💻 电脑模式' : '📱 手机模式';
+      try { localStorage.setItem('phone_mode', on ? '1' : '0'); } catch (e) {}
+      setTimeout(function () { if (typeof editor !== 'undefined' && editor) editor.refresh(); }, 220);
+    }
+
+    btn.addEventListener('click', function () {
+      var on = !document.body.classList.contains('phone-mode');
+      apply(on);
+      if (typeof toast === 'function') toast(on ? '已切换到手机视图' : '已切换回电脑视图');
+    });
+
+    var saved = '0';
+    try { saved = localStorage.getItem('phone_mode') || '0'; } catch (e) {}
+    var auto = location.search.indexOf('phone=1') >= 0;
+    if (saved === '1' || auto) apply(true);
   })();
 
   function moveSegSlider(seg) {
