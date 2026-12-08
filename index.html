@@ -280,6 +280,25 @@
 
 
 
+
+  /* ===== 手机端三标签切换 ===== */
+  .mtabs{display:none}
+  body.mobile-view .mtabs{display:flex;gap:6px;padding:8px 10px;background:var(--panel);
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+  body.mobile-view .mtabs button{flex:1;font-size:12.5px;padding:7px 0;border-radius:999px;
+    border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+  body.mobile-view .mtabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+  body.mobile-view main{flex-direction:column}
+  body.mobile-view .sidenav{display:none}
+  body.mobile-view .doc{flex:1 1 auto;width:auto;max-height:none;border-right:0;padding:12px;overflow:auto}
+  body.mobile-view .work{flex:1 1 auto;width:100%;min-height:0}
+  body.mobile-view.mtab-doc .work{display:none}
+  body.mobile-view.mtab-code .doc{display:none}
+  body.mobile-view.mtab-code .work{grid-template-rows:1fr}
+  body.mobile-view.mtab-code .work .pane:last-child{display:none}
+  body.mobile-view.mtab-out .doc{display:none}
+  body.mobile-view.mtab-out .work{grid-template-rows:1fr}
+  body.mobile-view.mtab-out .work .pane:first-child{display:none}
   /* ===== 手机模式（手动切换）===== */
   body.phone-mode{max-width:430px;margin:0 auto;background:var(--bg);
     box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(150,110,120,.18);min-height:100dvh}
@@ -568,6 +587,11 @@
 
 
 <main>
+  <div class="mtabs" id="mtabs">
+    <button data-tab="doc" class="on">题目</button>
+    <button data-tab="code">代码</button>
+    <button data-tab="out">结果</button>
+  </div>
   <aside class="sidenav" id="sidenav">
     <div class="nav-head"><span class="nav-title">章节目录</span><button class="nav-collapse" id="navCollapse" title="收起目录">‹</button></div>
     <div id="navTree"></div>
@@ -1845,6 +1869,7 @@
       btn.addEventListener('click', function () {
         state.exerciseIndex = Number(btn.dataset.start);
         aiExercise = null;
+        if (typeof isMobileView === 'function' && isMobileView()) setMTab('code');
         var ex = section().ex[state.exerciseIndex];
         try { localStorage.removeItem(storageKey()); } catch (e) {}
         setCode(ex.starter);
@@ -2546,6 +2571,33 @@
       })
       .catch(function () {});
   })();
+
+
+  // ===== 手机端标签切换 =====
+  function isMobileView() {
+    return document.body.classList.contains('phone-mode') ||
+      window.matchMedia('(max-width: 900px)').matches;
+  }
+
+  function setMTab(tab) {
+    document.body.classList.remove('mtab-doc', 'mtab-code', 'mtab-out');
+    document.body.classList.add('mtab-' + tab);
+    var box = document.getElementById('mtabs');
+    if (box) box.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.tab === tab);
+    });
+    if (editor && tab === 'code') setTimeout(function () { editor.refresh(); }, 60);
+  }
+
+  function syncMobileView() {
+    var on = isMobileView();
+    document.body.classList.toggle('mobile-view', on);
+    if (on && !document.body.classList.contains('mtab-doc') &&
+        !document.body.classList.contains('mtab-code') &&
+        !document.body.classList.contains('mtab-out')) {
+      setMTab('doc');
+    }
+  }
 
   function moveSegSlider(seg) {
     var btn = seg.querySelector('button.on');
@@ -3454,6 +3506,12 @@
     toast('已清空 ' + n + ' 项，刷新后所有题目回到初始状态');
     setTimeout(function () { location.reload(); }, 1200);
   });
+  var mtabs = document.getElementById('mtabs');
+  if (mtabs) mtabs.querySelectorAll('button').forEach(function (b) {
+    b.addEventListener('click', function () { setMTab(b.dataset.tab); });
+  });
+  window.addEventListener('resize', syncMobileView);
+  syncMobileView();
   el.kb.addEventListener('click', function () { openKB(''); });
   document.getElementById('kbBack').addEventListener('click', closeKB);
   document.getElementById('kbdBack').addEventListener('click', function () {
