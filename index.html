@@ -2542,7 +2542,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // ===== 扩展题库：给已有小节追加同类题（单独 JSON）=====
   (function () {
-    fetch('bank_extra.json?v=2', { cache: 'force-cache' })
+    fetch('bank_extra.json?v=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (!data) return;
