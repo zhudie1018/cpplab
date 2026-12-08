@@ -2521,41 +2521,40 @@
   })();
 
 
-  // ===== 扩展题库（单独 JSON，按需载入）=====
+  // ===== 扩展题库：给已有小节追加同类题（单独 JSON）=====
   (function () {
-    fetch('bank_extra.json?v=1', { cache: 'force-cache' })
+    fetch('bank_extra.json?v=2', { cache: 'force-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || !data.chapters) return;
+        if (!data || !data.add) return;
+        var added = 0;
         ['cpp', 'c'].forEach(function (lang) {
-          var have = {};
-          LANGS[lang].basic.forEach(function (c) { have[c.id] = 1; });
-          data.chapters.forEach(function (ch) {
-            var copy = JSON.parse(JSON.stringify(ch));
-            if (lang === 'c') {
-              copy.id = 'cbx' + ch.id.slice(2);
-              copy.name = 'C ' + ch.name;
-              copy.sections.forEach(function (s) {
-                s.id = 'cbx' + s.id.slice(2);
-                s.ex.forEach(function (e) { if (e.cStarter) e.starter = e.cStarter; });
+          ['basic', 'advanced'].forEach(function (lv) {
+            (LANGS[lang][lv] || []).forEach(function (ch) {
+              (ch.sections || []).forEach(function (s) {
+                var extra = data.add[s.id];
+                if (!extra) return;
+                extra.forEach(function (e) {
+                  var item = JSON.parse(JSON.stringify(e));
+                  if (lang === 'c' && item.cStarter) item.starter = item.cStarter;
+                  delete item.cStarter;
+                  s.ex.push(item);
+                  added++;
+                });
               });
-            }
-            copy.sections.forEach(function (s) {
-              s.ex.forEach(function (e) { delete e.cStarter; });
             });
-            if (!have[copy.id]) LANGS[lang].basic.push(copy);
           });
         });
         if (typeof renderNav === 'function') renderNav();
         try {
-          var n = 0, lv = { '\u5165\u95e8': 0, '\u666e\u901a': 0, '\u56f0\u96be': 0 };
+          var n = 0, lv2 = { '入门': 0, '普通': 0, '困难': 0 };
           ['cpp', 'c'].forEach(function (L) {
             ['basic', 'advanced'].forEach(function (l) {
               (LANGS[L][l] || []).forEach(function (c) {
                 (c.sections || []).forEach(function (s) {
                   (s.ex || []).forEach(function (e) {
                     n++;
-                    if (lv[e.level] !== undefined) lv[e.level]++;
+                    if (lv2[e.level] !== undefined) lv2[e.level]++;
                   });
                 });
               });
@@ -2563,41 +2562,14 @@
           });
           var tot = document.getElementById('wlTotal');
           if (tot) tot.textContent = n;
-          if (document.getElementById('wlE')) document.getElementById('wlE').textContent = lv['\u5165\u95e8'];
-          if (document.getElementById('wlM')) document.getElementById('wlM').textContent = lv['\u666e\u901a'];
-          if (document.getElementById('wlH')) document.getElementById('wlH').textContent = lv['\u56f0\u96be'];
+          if (document.getElementById('wlE')) document.getElementById('wlE').textContent = lv2['入门'];
+          if (document.getElementById('wlM')) document.getElementById('wlM').textContent = lv2['普通'];
+          if (document.getElementById('wlH')) document.getElementById('wlH').textContent = lv2['困难'];
+          if (typeof toast === 'function') toast('已追加 ' + added + ' 道练习题');
         } catch (e) {}
-        if (typeof toast === 'function') toast('扩展题库已载入 ' + data.total + ' 道');
       })
       .catch(function () {});
   })();
-
-
-  // ===== 手机端标签切换 =====
-  function isMobileView() {
-    return document.body.classList.contains('phone-mode') ||
-      window.matchMedia('(max-width: 900px)').matches;
-  }
-
-  function setMTab(tab) {
-    document.body.classList.remove('mtab-doc', 'mtab-code', 'mtab-out');
-    document.body.classList.add('mtab-' + tab);
-    var box = document.getElementById('mtabs');
-    if (box) box.querySelectorAll('button').forEach(function (b) {
-      b.classList.toggle('on', b.dataset.tab === tab);
-    });
-    if (editor && tab === 'code') setTimeout(function () { editor.refresh(); }, 60);
-  }
-
-  function syncMobileView() {
-    var on = isMobileView();
-    document.body.classList.toggle('mobile-view', on);
-    if (on && !document.body.classList.contains('mtab-doc') &&
-        !document.body.classList.contains('mtab-code') &&
-        !document.body.classList.contains('mtab-out')) {
-      setMTab('doc');
-    }
-  }
 
   function moveSegSlider(seg) {
     var btn = seg.querySelector('button.on');
