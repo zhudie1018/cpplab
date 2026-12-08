@@ -108,8 +108,8 @@
   footer{padding:6px 14px;font-size:11.5px;color:var(--dim);background:var(--panel);border-top:1px solid var(--line)}
   @media (max-width:820px){
     main{flex-direction:column}
-    .doc{flex:0 0 38%;width:auto;border-right:0;border-bottom:1px solid var(--line)}
-    .work{flex:1 1 auto;width:100%}
+    .doc{flex:0 0 28%;width:auto;border-right:0;border-bottom:1px solid var(--line);max-height:34vh}
+    .work{flex:1 1 auto;width:100%;grid-template-rows:1fr minmax(170px,40%)}
     .work{grid-template-rows:1fr 200px}
     header h1{display:none}
   }
@@ -237,7 +237,7 @@
     body{min-height:100dvh}
     .doc{padding:12px}
     #editorHost{min-height:44vh}
-    .work{grid-template-rows:1fr 170px}
+    .work{grid-template-rows:1fr minmax(170px,40%)}
     header{padding:6px 10px}
     .hrow2{gap:6px}
     #mode{width:150px}
@@ -297,8 +297,8 @@
   body.phone-mode #brand{font-size:14px}
   body.phone-mode main{flex-direction:column}
   body.phone-mode .sidenav{display:none}
-  body.phone-mode .doc{flex:0 0 40%;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}
-  body.phone-mode .work{flex:1 1 auto;width:100%;grid-template-rows:1fr 150px}
+  body.phone-mode .doc{flex:0 0 30%;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px}
+  body.phone-mode .work{flex:1 1 auto;width:100%;grid-template-rows:1fr minmax(180px,38%)}
   body.phone-mode .CodeMirror{font-size:15px;line-height:1.6}
   body.phone-mode .drawer{width:100%;max-width:100%}
   body.phone-mode .welcome-card{padding:24px 18px;border-radius:22px}
@@ -1931,6 +1931,19 @@
     el.dot.className = 'dot' + (kind ? ' ' + kind : '');
   }
 
+
+  // 判题后如果结果区在屏幕外，自动滚出来
+  function revealOutput() {
+    var out = document.getElementById('output');
+    if (!out) return;
+    var narrow = window.matchMedia('(max-width: 820px)').matches ||
+      document.body.classList.contains('phone-mode');
+    if (!narrow) return;
+    var r = out.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.55) return;
+    out.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
   function render(parts) {
     el.output.innerHTML = parts.map(function (p) {
       if (p.html) return p.html;
@@ -1951,6 +1964,7 @@
         }
       });
     });
+    setTimeout(revealOutput, 60);
     el.output.querySelectorAll('[data-line]').forEach(function (a) {
       a.addEventListener('click', function () { jumpToLine(Number(a.dataset.line)); });
     });
