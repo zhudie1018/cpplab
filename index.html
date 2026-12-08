@@ -3361,9 +3361,9 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
 
-  function exDoneCount(chId, s) {
+  function exDoneCount(chId, s, si) {
     try {
-      var l = JSON.parse(localStorage.getItem('exdone_' + state.lang + '_' + chId + '_' + state.sectionIndex) || '[]');
+      var l = JSON.parse(localStorage.getItem('exdone_' + state.lang + '_' + chId + '_' + si) || '[]');
       return l.length + '/' + s.ex.length;
     } catch (e) { return '0/' + s.ex.length; }
   }
@@ -3412,7 +3412,7 @@ document.addEventListener('DOMContentLoaded', function () {
             '" data-sec="' + si + '">' +
             '<span class="nav-ck' + (dn ? ' on' : '') + '" data-ck="' + si + '">✓</span>' +
             '<span class="nav-name">' + esc(s.name) + '</span>' +
-            '<span class="nav-count">' + exDoneCount(c.id, s) + '</span></div>';
+            '<span class="nav-count">' + exDoneCount(c.id, s, si) + '</span></div>';
         });
       }
     });
