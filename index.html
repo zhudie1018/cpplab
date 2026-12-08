@@ -2545,8 +2545,26 @@ document.addEventListener('DOMContentLoaded', function () {
     fetch('bank_extra.json?v=2', { cache: 'force-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
-        if (!data || !data.add) return;
+        if (!data) return;
         var added = 0;
+        if (data.replace) {
+          ['cpp', 'c'].forEach(function (lang) {
+            ['basic', 'advanced'].forEach(function (lv) {
+              (LANGS[lang][lv] || []).forEach(function (ch) {
+                (ch.sections || []).forEach(function (s) {
+                  var rep = data.replace[s.id];
+                  if (!rep) return;
+                  s.ex = rep.map(function (e) {
+                    var item = JSON.parse(JSON.stringify(e));
+                    if (lang === 'c' && item.cStarter) item.starter = item.cStarter;
+                    delete item.cStarter;
+                    return item;
+                  });
+                });
+              });
+            });
+          });
+        }
         ['cpp', 'c'].forEach(function (lang) {
           ['basic', 'advanced'].forEach(function (lv) {
             (LANGS[lang][lv] || []).forEach(function (ch) {
