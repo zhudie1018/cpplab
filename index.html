@@ -227,6 +227,7 @@ document.addEventListener('DOMContentLoaded', function () {
   .nav-progtext{font-size:10.5px;color:var(--dim);padding:0 14px 8px}
   .nav-sec{display:flex;align-items:center;gap:6px}
   .nav-sec .nav-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav-count{font-size:10px;color:var(--dim);margin-left:4px;flex:0 0 auto}
   .nav-ck{width:15px;height:15px;border:1.5px solid #e7cfd6;border-radius:5px;flex:0 0 auto;
     display:flex;align-items:center;justify-content:center;font-size:10px;color:transparent;
     transition:all .18s ease;background:#fff}
@@ -1993,6 +1994,34 @@ document.addEventListener('DOMContentLoaded', function () {
       if (p.html) return p.html;
       return '<span class="' + (p.cls || '') + '">' + esc(p.text) + '</span>';
     }).join('');
+    el.output.querySelectorAll('[data-nextbtn]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var exs = section().ex;
+        if (state.exerciseIndex + 1 < exs.length) {
+          state.exerciseIndex++;
+          el.section.value = String(state.sectionIndex);
+          loadCurrent();
+          if (typeof isMobileView === 'function' && isMobileView()) setMTab('code');
+          toast('第 ' + (state.exerciseIndex + 1) + ' 题');
+        } else if (sectionAllDone()) {
+          var secs = chapter().sections;
+          if (state.sectionIndex + 1 < secs.length) {
+            state.sectionIndex++;
+            state.exerciseIndex = 0;
+            aiExercise = null;
+            el.section.value = String(state.sectionIndex);
+            loadCurrent();
+            toast('已进入下一节');
+          } else {
+            toast('这一章已经学完啦');
+          }
+        } else {
+          state.exerciseIndex = 0;
+          loadCurrent();
+          toast('还有题没通过，先回到第 1 题');
+        }
+      });
+    });
     el.output.querySelectorAll('[data-nextsec]').forEach(function (b) {
       b.addEventListener('click', function () {
         var secs = chapter().sections;
@@ -3197,18 +3226,27 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     var allPass = passed === ex.tests.length;
     if (allPass) {
-      try {
-        var list = loadDone();
-        var k = state.chapter + '|' + state.sectionIndex;
-        if (list.indexOf(k) < 0) { list.push(k); saveDone(list); renderNav(); }
-      } catch (e) {}
+      try { markExDone(state.exerciseIndex); } catch (e) {}
+      if (sectionAllDone()) {
+        try {
+          var list = loadDone();
+          var k = state.chapter + '|' + state.sectionIndex;
+          if (list.indexOf(k) < 0) { list.push(k); saveDone(list); }
+        } catch (e) {}
+        toast('本节全部完成，已标记 ✓');
+      }
+      renderNav();
     }
     parts.push({
       text: '\n' + (allPass ? '✓ 全部通过（' + passed + '/' + ex.tests.length + '）' : '通过 ' + passed + '/' + ex.tests.length),
       cls: allPass ? 'okc' : 'badc'
     });
     if (allPass) {
-      parts.push({ html: '<br><button class="btn" style="margin-top:8px" data-nextsec="1">下一节 →</button>' });
+      var exs = section().ex;
+      var hasNext = state.exerciseIndex + 1 < exs.length;
+      var label = hasNext ? ('下一题 →（' + (state.exerciseIndex + 2) + '/' + exs.length + '）')
+                          : '下一节 →';
+      parts.push({ html: '<br><button class="btn" style="margin-top:8px" data-nextbtn="1">' + label + '</button>' });
     }
     render(parts);
     if (typeof isMobileView === 'function' && isMobileView()) setMTab('out');
@@ -3322,6 +3360,38 @@ document.addEventListener('DOMContentLoaded', function () {
     return b ? b.dataset.ailv : '入门';
   }
 
+
+  function exDoneCount(chId, s) {
+    try {
+      var l = JSON.parse(localStorage.getItem('exdone_' + state.lang + '_' + chId + '_' + state.sectionIndex) || '[]');
+      return l.length + '/' + s.ex.length;
+    } catch (e) { return '0/' + s.ex.length; }
+  }
+
+  // ---- 单题完成记录 ----
+  function exKey() { return 'exdone_' + state.lang + '_' + state.chapter + '_' + state.sectionIndex; }
+
+  function loadExDone() {
+    try { return JSON.parse(localStorage.getItem(exKey()) || '[]'); } catch (e) { return []; }
+  }
+
+  function saveExDone(list) {
+    try { localStorage.setItem(exKey(), JSON.stringify(list)); } catch (e) {}
+  }
+
+  function markExDone(i) {
+    var l = loadExDone();
+    if (l.indexOf(i) < 0) { l.push(i); saveExDone(l); }
+    return l;
+  }
+
+  function sectionAllDone() {
+    var exs = section().ex;
+    var l = loadExDone();
+    for (var i = 0; i < exs.length; i++) { if (l.indexOf(i) < 0) return false; }
+    return exs.length > 0;
+  }
+
   function renderNav() {
     var host = document.getElementById('navTree');
     if (!host) return;
@@ -3341,7 +3411,8 @@ document.addEventListener('DOMContentLoaded', function () {
           html += '<div class="nav-sec' + (si === state.sectionIndex ? ' on' : '') + (dn ? ' done' : '') +
             '" data-sec="' + si + '">' +
             '<span class="nav-ck' + (dn ? ' on' : '') + '" data-ck="' + si + '">✓</span>' +
-            '<span class="nav-name">' + esc(s.name) + '</span></div>';
+            '<span class="nav-name">' + esc(s.name) + '</span>' +
+            '<span class="nav-count">' + exDoneCount(c.id, s) + '</span></div>';
         });
       }
     });
