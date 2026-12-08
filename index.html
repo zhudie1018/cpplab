@@ -2522,6 +2522,26 @@
           });
         });
         if (typeof renderNav === 'function') renderNav();
+        try {
+          var n = 0, lv = { '\u5165\u95e8': 0, '\u666e\u901a': 0, '\u56f0\u96be': 0 };
+          ['cpp', 'c'].forEach(function (L) {
+            ['basic', 'advanced'].forEach(function (l) {
+              (LANGS[L][l] || []).forEach(function (c) {
+                (c.sections || []).forEach(function (s) {
+                  (s.ex || []).forEach(function (e) {
+                    n++;
+                    if (lv[e.level] !== undefined) lv[e.level]++;
+                  });
+                });
+              });
+            });
+          });
+          var tot = document.getElementById('wlTotal');
+          if (tot) tot.textContent = n;
+          if (document.getElementById('wlE')) document.getElementById('wlE').textContent = lv['\u5165\u95e8'];
+          if (document.getElementById('wlM')) document.getElementById('wlM').textContent = lv['\u666e\u901a'];
+          if (document.getElementById('wlH')) document.getElementById('wlH').textContent = lv['\u56f0\u96be'];
+        } catch (e) {}
         if (typeof toast === 'function') toast('扩展题库已载入 ' + data.total + ' 道');
       })
       .catch(function () {});
