@@ -2565,6 +2565,9 @@ document.addEventListener('DOMContentLoaded', function () {
           });
         });
         if (typeof renderNav === 'function') renderNav();
+        if (typeof renderDoc === 'function') {
+          try { renderDoc(); fadeDoc(); } catch (e) {}
+        }
         try {
           var n = 0, lv2 = { '入门': 0, '普通': 0, '困难': 0 };
           ['cpp', 'c'].forEach(function (L) {
