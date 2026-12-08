@@ -2590,6 +2590,32 @@ document.addEventListener('DOMContentLoaded', function () {
       .catch(function () {});
   })();
 
+  // ===== 手机端标签切换 =====
+  function isMobileView() {
+    return document.body.classList.contains('phone-mode') ||
+      window.matchMedia('(max-width: 900px)').matches;
+  }
+
+  function setMTab(tab) {
+    document.body.classList.remove('mtab-doc', 'mtab-code', 'mtab-out');
+    document.body.classList.add('mtab-' + tab);
+    var box = document.getElementById('mtabs');
+    if (box) box.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.tab === tab);
+    });
+    if (editor && tab === 'code') setTimeout(function () { editor.refresh(); }, 60);
+  }
+
+  function syncMobileView() {
+    var on = isMobileView();
+    document.body.classList.toggle('mobile-view', on);
+    if (on && !document.body.classList.contains('mtab-doc') &&
+        !document.body.classList.contains('mtab-code') &&
+        !document.body.classList.contains('mtab-out')) {
+      setMTab('doc');
+    }
+  }
+
   function moveSegSlider(seg) {
     var btn = seg.querySelector('button.on');
     var slider = seg.querySelector('.seg-slider');
