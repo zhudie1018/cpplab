@@ -2495,6 +2495,38 @@
     if (saved === '1' || auto) apply(true);
   })();
 
+
+  // ===== 扩展题库（单独 JSON，按需载入）=====
+  (function () {
+    fetch('bank_extra.json?v=1', { cache: 'force-cache' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data || !data.chapters) return;
+        ['cpp', 'c'].forEach(function (lang) {
+          var have = {};
+          LANGS[lang].basic.forEach(function (c) { have[c.id] = 1; });
+          data.chapters.forEach(function (ch) {
+            var copy = JSON.parse(JSON.stringify(ch));
+            if (lang === 'c') {
+              copy.id = 'cbx' + ch.id.slice(2);
+              copy.name = 'C ' + ch.name;
+              copy.sections.forEach(function (s) {
+                s.id = 'cbx' + s.id.slice(2);
+                s.ex.forEach(function (e) { if (e.cStarter) e.starter = e.cStarter; });
+              });
+            }
+            copy.sections.forEach(function (s) {
+              s.ex.forEach(function (e) { delete e.cStarter; });
+            });
+            if (!have[copy.id]) LANGS[lang].basic.push(copy);
+          });
+        });
+        if (typeof renderNav === 'function') renderNav();
+        if (typeof toast === 'function') toast('扩展题库已载入 ' + data.total + ' 道');
+      })
+      .catch(function () {});
+  })();
+
   function moveSegSlider(seg) {
     var btn = seg.querySelector('button.on');
     var slider = seg.querySelector('.seg-slider');
