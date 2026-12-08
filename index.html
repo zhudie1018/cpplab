@@ -3173,6 +3173,7 @@
       parts.push({ html: '<br><button class="btn" style="margin-top:8px" data-nextsec="1">下一节 →</button>' });
     }
     render(parts);
+    if (typeof isMobileView === 'function' && isMobileView()) setMTab('out');
     setStatus(allPass ? '通过' : '未通过', allPass ? 'ok' : 'bad');
     el.run.disabled = false;
     el.run.textContent = runLabel;
@@ -3231,6 +3232,7 @@
 
     render(parts);
     var isRuntimeErr = !!err;
+    if (typeof isMobileView === 'function' && isMobileView()) setMTab('out');
     setStatus(st || (isRuntimeErr ? '运行错误' : '完成'),
       st === 'Accepted' ? 'ok' : (isRuntimeErr ? 'warn' : 'bad'));
   }
