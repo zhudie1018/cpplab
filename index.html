@@ -2548,6 +2548,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     if (location.search.indexOf('chat=1') >= 0) setTimeout(open, 400);
+    if (location.search.indexOf('seed=1') >= 0) {
+      try {
+        localStorage.setItem('exdone_cpp_c1_0', JSON.stringify([0, 1, 2]));
+        setTimeout(function () { if (typeof renderDoc === 'function') renderDoc(); }, 1500);
+      } catch (e) {}
+    }
   })();
 
 
