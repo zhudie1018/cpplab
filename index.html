@@ -3542,12 +3542,15 @@ document.addEventListener('DOMContentLoaded', function () {
     var s = section();
     aiExercise = null;
     var hasCode = (getCode() || '').trim().length > 0;
-    if (forceCode || !hasCode) {
+    if (forceCode) {
       if (state.mode === 'ex' && s.ex.length) {
-        setCode(savedCode(s.ex[0].starter));
+        var idx = Math.min(state.exerciseIndex, s.ex.length - 1);
+        setCode(s.ex[idx] ? s.ex[idx].starter : '');
       } else {
-        setCode(savedCode(s.std[0] ? s.std[0].code : ''));
+        setCode(s.std[0] ? s.std[0].code : '');
       }
+    } else if (!hasCode) {
+      setCode(savedCode(state.mode === 'ex' && s.ex.length ? s.ex[0].starter : (s.std[0] ? s.std[0].code : '')));
     }
     el.fileLabel.textContent = (state.mode === 'ex') ? '习题.cpp' : 'main.cpp';
     renderDoc();
