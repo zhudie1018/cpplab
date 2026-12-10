@@ -1998,7 +1998,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (state.exerciseIndex + 1 < exs.length) {
           state.exerciseIndex++;
           el.section.value = String(state.sectionIndex);
-          loadCurrent();
+          loadCurrent(true);
           if (typeof isMobileView === 'function' && isMobileView()) setMTab('code');
           toast('第 ' + (state.exerciseIndex + 1) + ' 题');
         } else if (sectionAllDone()) {
