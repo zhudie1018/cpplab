@@ -264,6 +264,10 @@ document.addEventListener('DOMContentLoaded', function () {
     .kb-body{padding:12px}
   }
 
+  .ex-card{position:relative}
+  .ex-done{position:absolute;top:10px;right:12px;width:22px;height:22px;border-radius:50%;
+    background:#2e9e5b;color:#fff;font-size:13px;font-weight:700;display:flex;
+    align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(46,158,91,.35)}
   .act-row{display:flex;gap:8px;margin-top:8px}
   .act-row .btn{flex:1;text-align:center;padding:7px 0;font-size:12.5px}
   .diff{background:#0f1729;border-radius:10px;padding:10px 12px;font-family:Consolas,monospace;
@@ -1835,7 +1839,12 @@ document.addEventListener('DOMContentLoaded', function () {
         var lv = (e.level === '简单') ? '普通' : (e.level === '进阶' ? '困难' : (e.level || '入门'));
         if (state.exLevel !== '全部' && lv !== state.exLevel) return;
         var active = i === state.exerciseIndex;
-        html += '<div class="card" style="' + (active ? 'border-color:var(--blue-light);box-shadow:0 4px 14px rgba(77,107,254,.10)' : '') + '">';
+        var doneMark = '';
+        try {
+          if (loadExDone().indexOf(i) >= 0) doneMark = '<span class="ex-done" title="已完成">✓</span>';
+        } catch (err) {}
+        html += '<div class="card ex-card" style="' + (active ? 'border-color:var(--blue-light);box-shadow:0 4px 14px rgba(77,107,254,.10)' : '') + '">';
+        html += doneMark;
         html += '<h2 style="font-size:14px">' + esc((i + 1) + '. ' + e.title) + '</h2>';
         html += '<p>' + esc(e.prompt) + '</p>';
         html += '<div class="kv"><b>输入示例</b><code>' + esc(e.tests[0].stdin.replace(/\n$/, '')) + '</code></div>';
